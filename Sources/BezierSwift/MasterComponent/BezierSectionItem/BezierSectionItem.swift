@@ -528,12 +528,16 @@ public final class BezierSectionItem: UIControl, BezierComponentable {
       let contentColor = self.isDestructive
         ? BezierSectionItemConstant.destructiveContentColor
         : BezierSectionItemConstant.contentColor
-      self.contentLabel.attributedText = BezierSectionItemConstant.contentTypography.attributedString(
-        self,
-        text: self.content,
-        semanticColorToken: contentColor,
+      let typography = BezierSectionItemConstant.contentTypography
+      let font = typography.uiFont
+      self.contentLabel.attributedText = self.content.applyBezierFont(
+        height: typography.lineHeight,
+        font: font,
+        color: contentColor.palette(self),
+        letterSpacing: typography.letterSpacing,
         alignment: .left,
-        lineBreakMode: .byTruncatingTail
+        lineBreakMode: .byTruncatingTail,
+        baselineOffset: (typography.lineHeight - font.lineHeight) / 2
       )
       self.contentLabel.isHidden = false
     } else {

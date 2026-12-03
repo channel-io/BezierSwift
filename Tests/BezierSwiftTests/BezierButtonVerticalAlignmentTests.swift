@@ -48,6 +48,39 @@ struct BezierButtonVerticalAlignmentTests {
     }
   }
 
+  @Test("SectionItem 제목과 인라인 배지는 글리프 중심을 맞춘다")
+  func sectionItemTitleAlignsWithInlineBadge() throws {
+    let badge = BezierBadge(size: .xsmall, variant: .green)
+    badge.label = "현재 IP"
+    let slot = UIView()
+    slot.addSubview(badge)
+    NSLayoutConstraint.activate([
+      badge.leadingAnchor.constraint(equalTo: slot.leadingAnchor),
+      badge.trailingAnchor.constraint(equalTo: slot.trailingAnchor),
+      badge.centerYAnchor.constraint(equalTo: slot.centerYAnchor),
+    ])
+
+    let item = BezierSectionItem(size: .large, content: "192.0.2.123", description: "대한민국")
+    item.leading = .avatar(UIView())
+    item.centerSlot = slot
+    let window = self.layoutInWindow(item, size: CGSize(width: 358, height: 54))
+
+    try withExtendedLifetime(window) {
+      let title = try #require(self.firstLabel(in: item))
+      let badgeLabel = try #require(self.firstLabel(in: badge))
+      let titleCenter = title.convert(title.bounds, to: item).midY
+      let badgeLabelCenter = badgeLabel.convert(badgeLabel.bounds, to: item).midY
+      #expect(title.attributedText?.string == "192.0.2.123")
+      #expect(slot.bounds.height == 24)
+      #expect(badge.bounds.height == 18)
+      #expect(abs(titleCenter - badgeLabelCenter) <= 0.5)
+
+      let titleGlyphCenter = titleCenter + (try self.verticalCenterDelta(in: self.render(view: title)))
+      let badgeGlyphCenter = badgeLabelCenter + (try self.verticalCenterDelta(in: self.render(view: badgeLabel)))
+      #expect(abs(titleGlyphCenter - badgeGlyphCenter) <= 0.5)
+    }
+  }
+
   private func renderUIKitButton(size: BezierButtonSize, text: String) -> UIImage {
     let button = BezierButton(size: size, variant: .ghost, semantic: .primary)
     button.title = text
