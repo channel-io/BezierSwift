@@ -97,7 +97,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
-  /// 자동 대문자 규칙. 내부 텍스트 필드에 그대로 전달된다. 이메일·URL 입력에는 `.none`을 쓴다.
   public var autocapitalizationType: UITextAutocapitalizationType {
     get { self.textField.autocapitalizationType }
     set {
@@ -106,7 +105,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
-  /// 자동 고침 여부. 내부 텍스트 필드에 그대로 전달된다.
   public var autocorrectionType: UITextAutocorrectionType {
     get { self.textField.autocorrectionType }
     set {
@@ -115,7 +113,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
-  /// 입력 콘텐츠의 의미(이메일·비밀번호·인증 코드 등). 자동 완성·키체인 제안에 쓰인다. 내부 텍스트 필드에 그대로 전달된다.
   public var textContentType: UITextContentType? {
     get { self.textField.textContentType }
     set {
@@ -124,7 +121,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
-  /// 입력값을 가릴지 여부. `passwordToggle`이 켜져 있으면 토글 버튼으로도 바뀐다. 기본값 `false`.
   public var isSecureTextEntry: Bool {
     get { self.textField.isSecureTextEntry }
     set {
@@ -134,7 +130,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
-  /// 입력값 가림·보임을 전환하는 버튼을 표시할지 여부. 켜면 `isSecureTextEntry`가 `true`로 시작한다. 기본값 `false`.
   public var passwordToggle: Bool = false {
     didSet {
       guard oldValue != self.passwordToggle else { return }
@@ -466,7 +461,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
 
   private func handlePasswordToggle() {
     self.isSecureTextEntry.toggle()
-    // 편집 중 secure 전환은 UITextField가 캐럿 위치·글리프 폭을 갱신하지 않는다 — 값을 다시 넣어 재배치시킨다
     if self.textField.isFirstResponder {
       let text = self.textField.text
       self.textField.text = nil
@@ -528,7 +522,6 @@ private final class BezierTextInputTextField: UITextField {
 
   override func becomeFirstResponder() -> Bool {
     let didBecome = super.becomeFirstResponder()
-    // secure 필드는 포커스를 다시 얻은 뒤 첫 입력에서 기존 값을 통째로 지운다 — 값을 입력으로 다시 넣어 이어 쓰게 한다
     guard didBecome, self.isSecureTextEntry, let currentText = self.text, !currentText.isEmpty else {
       return didBecome
     }
