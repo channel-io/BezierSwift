@@ -32,30 +32,24 @@ extension View {
 
 private struct BezierTypographyStyle: ViewModifier, Themeable {
   @Environment(\.colorScheme) var colorScheme
+  @ObservedObject private var fontFamily: BezierFontFamily
 
   let token: BTSemanticToken
   let semanticColor: SemanticColorProtocol
 
-  private let resolvedFont: Font
-  private let resolvedLineSpacing: CGFloat
-  private let resolvedVerticalPadding: CGFloat
-  private let resolvedLetterSpacing: CGFloat
-
   init(token: BTSemanticToken, semanticColor: SemanticColorProtocol) {
     self.token = token
     self.semanticColor = semanticColor
-    self.resolvedFont = token.font
-    self.resolvedLineSpacing = token.lineSpacing
-    self.resolvedVerticalPadding = token.verticalPadding
-    self.resolvedLetterSpacing = token.letterSpacing
+    self._fontFamily = ObservedObject(wrappedValue: token.resolvedFontFamily)
   }
 
   func body(content: Content) -> some View {
-    content
-      .font(resolvedFont)
-      .lineSpacing(resolvedLineSpacing)
-      .padding(.vertical, resolvedVerticalPadding)
-      .tracking(resolvedLetterSpacing)
+    let lineSpacing = self.token.lineSpacing
+    return content
+      .font(self.fontFamily.font(size: self.token.fontSize, weight: self.token.resolvedWeight))
+      .lineSpacing(lineSpacing)
+      .padding(.vertical, lineSpacing / 2)
+      .tracking(self.token.letterSpacing)
       .foregroundColor(self.palette(self.semanticColor))
   }
 }
@@ -146,7 +140,14 @@ extension BTSemanticToken {
     alignment: NSTextAlignment = .left,
     lineBreakMode: NSLineBreakMode = .byWordWrapping
   ) -> [NSAttributedString.Key: Any] {
-    let font = self.uiFont
+    self.sizeAttributes(font: self.uiFont, alignment: alignment, lineBreakMode: lineBreakMode)
+  }
+
+  func sizeAttributes(
+    font: UIFont,
+    alignment: NSTextAlignment = .left,
+    lineBreakMode: NSLineBreakMode = .byWordWrapping
+  ) -> [NSAttributedString.Key: Any] {
     let paragraphStyle = self.makeParagraphStyle(alignment: alignment, lineBreakMode: lineBreakMode)
     let baselineOffset = (paragraphStyle.minimumLineHeight - font.lineHeight) / 4
 

@@ -98,6 +98,7 @@ final class BezierSectionItemAccessoryView: UIView, BezierComponentable {
       self.heightAnchor.constraint(equalToConstant: BezierSectionItemConstant.accessoryHeight),
       self.customContainer.heightAnchor.constraint(equalTo: self.heightAnchor),
     ])
+    BezierFontFamily.standard.observe(self) { $0.refreshAppearance() }
   }
 
   // MARK: - Apply

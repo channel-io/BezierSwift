@@ -180,6 +180,7 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
     ])
 
     self.refreshAppearance()
+    BezierFontFamily.standard.observe(self) { $0.refreshAppearance() }
   }
 
   private func setUpButtons(

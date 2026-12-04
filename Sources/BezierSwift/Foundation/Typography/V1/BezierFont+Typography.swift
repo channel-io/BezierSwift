@@ -102,15 +102,22 @@ extension View {
 
 private struct BezierFontStyle: ViewModifier, Themeable {
   @Environment(\.colorScheme) var colorScheme
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
 
   let bezierFont: BezierFont
   let semanticColor: SemanticColorProtocol
 
+  init(bezierFont: BezierFont, semanticColor: SemanticColorProtocol) {
+    self.bezierFont = bezierFont
+    self.semanticColor = semanticColor
+  }
+
   func body(content: Content) -> some View {
-    content
-      .font(bezierFont.font)
-      .lineSpacing(bezierFont.lineSpacing)
-      .padding(.vertical, bezierFont.verticalPadding)
+    let lineSpacing = bezierFont.lineSpacing
+    return content
+      .font(self.fontFamily.font(size: bezierFont.fontSize, weight: bezierFont.weight))
+      .lineSpacing(lineSpacing)
+      .padding(.vertical, lineSpacing / 2)
       .foregroundColor(self.palette(self.semanticColor))
   }
 }

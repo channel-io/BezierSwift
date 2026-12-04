@@ -60,6 +60,7 @@ public final class BezierTextInputAffix: UIView, BezierComponentable {
     ])
 
     self.refreshText()
+    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   // MARK: - Trait

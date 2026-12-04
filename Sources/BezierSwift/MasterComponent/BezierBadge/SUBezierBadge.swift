@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 짧은 상태·속성을 색으로 구분해 보여주는 배지 컴포넌트 (SwiftUI). 서로 다른 성격의 값을 구분하는 용도이며, 동일 성격의 나열이나 dismiss 가능한 라벨에는 `SUBezierTag`를 쓴다. UIKit에서는 `BezierBadge`를 사용한다.
 public struct SUBezierBadge: View, Themeable {
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
+
   private let size: BezierBadgeSize
   private let variant: BezierBadgeVariant
   private let label: String?
@@ -34,11 +36,12 @@ public struct SUBezierBadge: View, Themeable {
       }
       if let label = self.label, !label.isEmpty {
         // TYPO-MIGRATION: Figma raw 값을 직접 사용. 추후 BTSemanticToken으로 통합 예정 (BezierBadgeSpec.swift 참고).
+        let lineSpacing = self.size.lineSpacing
         Text(label)
-          .font(.system(size: self.size.fontSize, weight: self.size.fontWeight.swiftUIWeight))
+          .font(self.fontFamily.font(size: self.size.fontSize, weight: self.size.fontWeight))
           .tracking(self.size.letterSpacing)
-          .lineSpacing(self.size.lineSpacing)
-          .padding(.vertical, self.size.verticalLineSpacing)
+          .lineSpacing(lineSpacing)
+          .padding(.vertical, lineSpacing / 2)
           .foregroundColor(self.palette(self.variant.foregroundToken))
           .padding(.horizontal, self.size.textHorizontalPadding)
           .lineLimit(1)

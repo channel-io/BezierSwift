@@ -114,6 +114,7 @@ public final class BezierTextArea: UIView, BezierComponentable {
 
   private var heightConstraint: NSLayoutConstraint?
   private var lastLayoutWidth: CGFloat = 0
+  private var hasDeferredTextAttributes = false
 
   // MARK: - Init
 
@@ -167,6 +168,11 @@ public final class BezierTextArea: UIView, BezierComponentable {
 
     self.refreshEnabled()
     self.refreshAppearance()
+    BezierFontFamily.standard.observe(self) { textArea in
+      textArea.applyTextAttributes()
+      textArea.refreshPlaceholder()
+      textArea.refreshHeight()
+    }
   }
 
   // MARK: - First Responder
@@ -278,7 +284,8 @@ public final class BezierTextArea: UIView, BezierComponentable {
     self.textView.typingAttributes = attributes
 
     // 한글 등 IME 조합 중 textStorage 속성을 갈아끼우면 조합이 끊긴다 — 조합 중에는 typingAttributes만 갱신
-    guard self.textView.markedTextRange == nil else { return }
+    self.hasDeferredTextAttributes = self.textView.markedTextRange != nil
+    guard !self.hasDeferredTextAttributes else { return }
     let fullRange = NSRange(location: 0, length: self.textView.textStorage.length)
     self.textView.textStorage.beginEditing()
     self.textView.textStorage.setAttributes(attributes, range: fullRange)
@@ -333,7 +340,11 @@ public final class BezierTextArea: UIView, BezierComponentable {
 
 extension BezierTextArea: UITextViewDelegate {
   public func textViewDidChange(_ textView: UITextView) {
-    self.applyTypingAttributes()
+    if self.hasDeferredTextAttributes, textView.markedTextRange == nil {
+      self.applyTextAttributes()
+    } else {
+      self.applyTypingAttributes()
+    }
     self.refreshPlaceholder()
     self.refreshHeight()
     self.onTextChanged?(self.text)
@@ -346,6 +357,7 @@ extension BezierTextArea: UITextViewDelegate {
 
   public func textViewDidEndEditing(_ textView: UITextView) {
     self.refreshAppearance()
+    self.refreshHeight()
     self.onEditingChanged?(false)
   }
 }

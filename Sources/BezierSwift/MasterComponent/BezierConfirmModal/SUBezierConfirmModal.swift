@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 되돌릴 수 없거나 영향이 큰 액션 실행 전 확인을 받는 모달 (SwiftUI). 제목·설명·버튼으로 구성된다. UIKit에서는 `BezierConfirmModal`을 사용한다.
 public struct SUBezierConfirmModal<CustomContent: View>: View {
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
+
   private let title: String
   private let description: String?
   private let type: BezierConfirmModalType
@@ -126,11 +128,13 @@ public struct SUBezierConfirmModal<CustomContent: View>: View {
   }
 
   private func styledText(_ raw: String, typography: BTSemanticToken) -> some View {
-    raw.bezierTagRuns()
+    let bold = typography.boldPair
+    let boldFont = self.fontFamily.font(size: bold.fontSize, weight: bold.resolvedWeight)
+    return raw.bezierTagRuns()
       .reduce(Text("")) { accumulated, run in
         var text = Text(run.text)
         if run.isBold {
-          text = text.font(typography.boldPair.font)
+          text = text.font(boldFont)
         }
         if run.isUnderlined {
           text = text.underline()

@@ -194,6 +194,7 @@ public final class BezierFormField: UIView, BezierComponentable {
     self.rebuildContentLayout()
     self.refreshLabelArea()
     self.refreshErrorMessage()
+    BezierFontFamily.standard.observe(self) { $0.refreshLabelArea() }
   }
 
   // MARK: - Layout

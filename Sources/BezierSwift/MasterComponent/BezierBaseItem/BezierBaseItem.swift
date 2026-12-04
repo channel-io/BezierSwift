@@ -194,6 +194,7 @@ public final class BezierBaseItem: UIControl, BezierComponentable {
     self.refreshInteraction()
     self.refreshEnabled()
     self.refreshAppearance()
+    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   private func setUpLeading() {

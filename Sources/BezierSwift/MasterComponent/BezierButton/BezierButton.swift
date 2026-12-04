@@ -234,6 +234,7 @@ public final class BezierButton: UIControl, BezierComponentable {
     self.refreshAppearance()
     self.refreshLoading()
     self.refreshEnabled()
+    BezierFontFamily.standard.observe(self) { $0.refreshContent() }
   }
 
   // MARK: - Layout Update

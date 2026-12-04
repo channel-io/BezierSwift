@@ -12,6 +12,7 @@ import UIKit
 /// 높이는 기본 64pt(2행)에서 내용에 따라 최대 160pt(6행)까지 자동 확장되고, 초과분은 내부 스크롤로 표시된다.
 /// Return은 줄 바꿈이다 — 제출 동작이 없으므로 `onSubmit`은 호출되지 않는다.
 public struct SUBezierTextArea: View, Themeable {
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
   @Environment(\.colorScheme) public var colorScheme
   @Environment(\.isEnabled) private var isEnabled
   @State private var isFocused = false
@@ -108,6 +109,10 @@ public struct SUBezierTextArea: View, Themeable {
       BezierTextAreaTextEntry(
         text: self.$text,
         placeholder: self.placeholder,
+        font: self.fontFamily.uiFont(
+          size: BezierBaseInputConstant.textTypography.fontSize,
+          weight: BezierBaseInputConstant.textTypography.resolvedWeight.uiKitWeight
+        ),
         textColor: UIColor(self.palette(BezierBaseInputConstant.textColor)),
         keyboardType: self.keyboardType,
         isEnabled: self.isEnabled,
@@ -163,6 +168,7 @@ public struct SUBezierTextArea: View, Themeable {
 private struct BezierTextAreaTextEntry: UIViewRepresentable {
   @Binding var text: String
   let placeholder: String
+  let font: UIFont
   let textColor: UIColor
   let keyboardType: UIKeyboardType
   let isEnabled: Bool
@@ -209,8 +215,7 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
       DispatchQueue.main.async { uiView.resignFirstResponder() }
     }
 
-    let attributes = self.attributes
-    uiView.typingAttributes = attributes
+    uiView.typingAttributes = self.attributes
 
     let isTextOutdated = uiView.text != self.text
     if isTextOutdated {
@@ -220,18 +225,7 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
     // 입력 중에는 스토리지를 건드리지 않는다 — 삽입된 글자는 typingAttributes를 상속하므로 재지정이
     // 불필요한데, 전 구간 setAttributes는 TextKit 1에서 전체 레이아웃을 무효화해 캐럿이 한 프레임 동안
     // 미완성 레이아웃 위에 그려졌다가 제자리로 돌아간다.
-    // 반대로 프로그래밍 방식 대입은 UITextView가 스토리지 속성을 자체 기본값으로 덮고, 색 변경(다크
-    // 모드 전환)은 이미 굳은 속성을 갱신하지 못하므로 그때만 전 구간 재지정한다
-    guard isTextOutdated || context.coordinator.appliedTextColor != self.textColor else { return }
-    context.coordinator.appliedTextColor = self.textColor
-
-    // 한글 등 IME 조합 중 textStorage 속성을 갈아끼우면 조합이 끊긴다 — 조합 중에는 typingAttributes만 갱신
-    if uiView.markedTextRange == nil {
-      let fullRange = NSRange(location: 0, length: uiView.textStorage.length)
-      uiView.textStorage.beginEditing()
-      uiView.textStorage.setAttributes(attributes, range: fullRange)
-      uiView.textStorage.endEditing()
-    }
+    context.coordinator.applyTextStyleIfNeeded(to: uiView, textChanged: isTextOutdated)
   }
 
   func sizeThatFits(
@@ -257,20 +251,34 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
   }
 
   private var attributes: [NSAttributedString.Key: Any] {
-    var attributes = BezierBaseInputConstant.textTypography.sizeAttributes()
+    var attributes = BezierBaseInputConstant.textTypography.sizeAttributes(font: self.font)
     attributes[.foregroundColor] = self.textColor
     return attributes
   }
 
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: BezierTextAreaTextEntry
-    var appliedTextColor: UIColor?
+    private var appliedFont: UIFont?
+    private var appliedTextColor: UIColor?
 
     init(parent: BezierTextAreaTextEntry) {
       self.parent = parent
     }
 
+    func applyTextStyleIfNeeded(to textView: UITextView, textChanged: Bool = false) {
+      let styleChanged = self.appliedFont != self.parent.font || self.appliedTextColor != self.parent.textColor
+      // Editing the text storage would interrupt IME composition. Apply the style when it finishes.
+      guard textChanged || styleChanged, textView.markedTextRange == nil else { return }
+      self.appliedFont = self.parent.font
+      self.appliedTextColor = self.parent.textColor
+      let fullRange = NSRange(location: 0, length: textView.textStorage.length)
+      textView.textStorage.beginEditing()
+      textView.textStorage.setAttributes(self.parent.attributes, range: fullRange)
+      textView.textStorage.endEditing()
+    }
+
     func textViewDidChange(_ textView: UITextView) {
+      self.applyTextStyleIfNeeded(to: textView)
       self.parent.text = textView.text
     }
 
@@ -279,6 +287,7 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
     }
 
     func textViewDidEndEditing(_ textView: UITextView) {
+      self.applyTextStyleIfNeeded(to: textView)
       self.parent.onFocusChanged(false)
     }
   }

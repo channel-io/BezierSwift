@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 카테고리 라벨링용 태그 컴포넌트 (SwiftUI). 상태·시맨틱 표현은 `BezierBadge`를 쓴다. UIKit에서는 `BezierTag`를 사용한다.
 public struct SUBezierTag: View, Themeable {
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
+
   private let size: BezierTagSize
   private let variant: BezierTagVariant
   private let label: String?
@@ -34,11 +36,12 @@ public struct SUBezierTag: View, Themeable {
     HStack(spacing: 0) {
       if let label = self.label, !label.isEmpty {
         // TYPO-MIGRATION: Figma raw 값을 직접 사용. 추후 BTSemanticToken으로 통합 예정 (BezierTagSpec.swift 참고).
+        let lineSpacing = self.size.lineSpacing
         Text(label)
-          .font(.system(size: self.size.fontSize, weight: self.size.fontWeight.swiftUIWeight))
+          .font(self.fontFamily.font(size: self.size.fontSize, weight: self.size.fontWeight))
           .tracking(self.size.letterSpacing)
-          .lineSpacing(self.size.lineSpacing)
-          .padding(.vertical, self.size.verticalLineSpacing)
+          .lineSpacing(lineSpacing)
+          .padding(.vertical, lineSpacing / 2)
           .foregroundColor(self.palette(self.variant.foregroundToken))
           .padding(.horizontal, self.size.textHorizontalPadding)
           .lineLimit(1)

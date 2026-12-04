@@ -281,6 +281,7 @@ public final class BezierSectionItem: UIControl, BezierComponentable {
     self.refreshInteraction()
     self.refreshEnabled()
     self.refreshPressStyle()
+    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   private func setUpStandaloneGestures() {

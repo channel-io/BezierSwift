@@ -173,6 +173,7 @@ final class BezierCollapsibleSectionLabel: UIControl, BezierComponentable {
 
     self.refreshText()
     self.refreshChevron()
+    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   // MARK: - Layout

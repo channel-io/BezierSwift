@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 여러 아바타를 겹치거나 나란히 묶어 보여주는 그룹 (SwiftUI). 최대 3명까지 표시하고 초과분은 아이콘·카운트로 나타낸다. UIKit에서는 `BezierAvatarGroup`을 사용한다.
 public struct SUBezierAvatarGroup: View, Themeable {
+  @ObservedObject private var fontFamily = BezierFontFamily.standard
+
   private let avatars: [Image?]
   private let size: BezierAvatarGroupSize
   private let ellipsisType: BezierAvatarGroupEllipsisType
@@ -110,7 +112,7 @@ public struct SUBezierAvatarGroup: View, Themeable {
     let overflowCount = self.avatars.count - BezierAvatarGroupConstant.maxVisibleAvatars
     let labelWidth = self.size.countTextWidth(overflowCount: overflowCount)
     return Text("+\(overflowCount)")
-      .font(self.size.countFont.font)
+      .font(self.fontFamily.font(size: self.size.countFont.fontSize, weight: .regular))
       .foregroundColor(self.palette(BCSemanticToken.textNeutralLighter))
       .multilineTextAlignment(.center)
       .frame(width: labelWidth, height: self.size.avatarLength, alignment: .center)

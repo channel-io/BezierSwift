@@ -122,8 +122,7 @@ public enum BezierAvatarGroupSize: String, CaseIterable {
 struct BezierAvatarGroupCountFont: Equatable {
   let fontSize: CGFloat
 
-  var uiFont: UIFont { .systemFont(ofSize: self.fontSize, weight: .regular) }
-  var font: Font { .system(size: self.fontSize, weight: .regular) }
+  var uiFont: UIFont { BezierFontFamily.standard.uiFont(size: self.fontSize, weight: .regular) }
 }
 
 // MARK: - Ellipsis Type
