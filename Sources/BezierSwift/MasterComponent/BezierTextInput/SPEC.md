@@ -120,7 +120,7 @@
 ### 시스템 자동 요소
 
 - **allowClear**: `allowClear=true` + focused + 값 있을 때 cancel-circle-filled(20pt, `iconNeutral`) 표시. 탭 시 값 초기화 후 포커스 유지.
-- **passwordToggle**: `passwordToggle=true` 시 view 형상 아이콘(20pt, `iconNeutral`) 표시. allowClear보다 바깥쪽(더 오른쪽)에 배치. 탭하면 가림·보임이 전환되고, 보임 상태에서는 `viewOff` 아이콘으로 바뀐다 (§8-2).
+- **passwordToggle**: `passwordToggle=true` 시 view 형상 아이콘(20pt, `iconNeutral`) 표시. allowClear보다 바깥쪽(더 오른쪽)에 배치. 탭하면 가림·보임이 전환되고, 보임 상태에서는 `viewOff` 아이콘으로 바뀐다 (§8-2). UIKit은 secure 상태로 다시 포커스될 때 기존 값을 지우는 시스템 동작을 막아 이어 쓸 수 있게 한다.
 
 ## 6. 디자이너 가이드라인 (Figma component description 인용)
 
