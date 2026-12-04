@@ -123,6 +123,7 @@ struct BezierAvatarGroupCountFont: Equatable {
   let fontSize: CGFloat
 
   var uiFont: UIFont { BezierFontFamily.standard.uiFont(size: self.fontSize, weight: .regular) }
+  var font: Font { BezierFontFamily.standard.font(size: self.fontSize, weight: .regular) }
 }
 
 // MARK: - Ellipsis Type

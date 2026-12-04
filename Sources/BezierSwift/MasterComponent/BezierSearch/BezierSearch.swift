@@ -208,7 +208,6 @@ public final class BezierSearch: UIView, BezierComponentable {
     self.refreshClearButton()
     self.refreshCancelButton()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshAppearance() }
   }
 
   private func setUpIconView() {

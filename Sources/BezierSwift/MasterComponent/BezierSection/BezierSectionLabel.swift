@@ -133,7 +133,6 @@ public final class BezierSectionLabel: UIView, BezierComponentable {
     ])
 
     self.refreshText()
-    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   // MARK: - Layout

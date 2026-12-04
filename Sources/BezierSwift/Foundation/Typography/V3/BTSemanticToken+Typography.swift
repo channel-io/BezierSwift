@@ -32,24 +32,25 @@ extension View {
 
 private struct BezierTypographyStyle: ViewModifier, Themeable {
   @Environment(\.colorScheme) var colorScheme
-  @ObservedObject private var fontFamily: BezierFontFamily
 
-  let token: BTSemanticToken
   let semanticColor: SemanticColorProtocol
+  private let font: Font
+  private let lineSpacing: CGFloat
+  private let letterSpacing: CGFloat
 
   init(token: BTSemanticToken, semanticColor: SemanticColorProtocol) {
-    self.token = token
     self.semanticColor = semanticColor
-    self._fontFamily = ObservedObject(wrappedValue: token.resolvedFontFamily)
+    self.font = token.font
+    self.lineSpacing = token.lineSpacing
+    self.letterSpacing = token.letterSpacing
   }
 
   func body(content: Content) -> some View {
-    let lineSpacing = self.token.lineSpacing
-    return content
-      .font(self.fontFamily.font(size: self.token.fontSize, weight: self.token.resolvedWeight))
-      .lineSpacing(lineSpacing)
-      .padding(.vertical, lineSpacing / 2)
-      .tracking(self.token.letterSpacing)
+    content
+      .font(self.font)
+      .lineSpacing(self.lineSpacing)
+      .padding(.vertical, self.lineSpacing / 2)
+      .tracking(self.letterSpacing)
       .foregroundColor(self.palette(self.semanticColor))
   }
 }

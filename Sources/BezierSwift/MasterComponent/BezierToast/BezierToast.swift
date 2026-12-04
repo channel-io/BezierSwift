@@ -158,7 +158,6 @@ public final class BezierToast: UIView, BezierComponentable {
     self.iconHeightConstraint = iconHeight
 
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshContent() }
   }
 
   // MARK: - Layout

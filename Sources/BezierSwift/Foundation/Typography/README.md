@@ -53,7 +53,7 @@ BezierSwift.setMonospaceFont(nil)                 // 고정폭 시스템 폰트�
 
 두 설정은 메인 액터에서 독립적으로 등록, 교체, 해제할 수 있습니다. BezierSwift는 전달받은 `UIFont`의 서체와 굵기로 각 토큰의 크기를 적용합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
 
-설정을 바꾸면 이미 표시 중인 BezierSwift 컴포넌트와 SwiftUI의 `applyBezierFontStyle`이 갱신됩니다. 앱이 `uiFont`나 `attributedString`의 결과를 직접 저장해 사용하는 경우, 설정을 바꾼 뒤 해당 값을 다시 가져와 적용합니다.
+새 설정은 다음 폰트 조회부터 적용됩니다. 이미 가져온 `Font`, `UIFont`, `NSAttributedString`과 화면에 적용된 스타일은 생성 당시 설정을 유지합니다. 표시 중인 화면에도 새 설정을 쓰려면 앱에서 SwiftUI 스타일을 다시 구성하거나 UIKit 뷰에 새 폰트나 속성 문자열을 적용합니다. BezierExamples의 `Typography` 화면에서 두 방식을 확인할 수 있습니다.
 
 ### SwiftUI — 텍스트 스타일 적용
 

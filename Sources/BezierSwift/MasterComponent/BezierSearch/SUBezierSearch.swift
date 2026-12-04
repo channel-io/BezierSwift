@@ -11,8 +11,6 @@ import SwiftUI
 /// placeholder는 검색 범위를 명시한다 (예: `고객 이름, 이메일, 전화번호로 검색`) — `검색` 한 단어만 쓰지 않는다.
 /// 검색 실행은 표준 `.onSubmit` modifier를 밖에서 적용하면 내부 텍스트 필드로 전파된다. 리턴 키는 검색(`.search`)으로 고정된다.
 public struct SUBezierSearch: View, Themeable {
-  @ObservedObject private var fontFamily = BezierFontFamily.standard
-
   @Environment(\.colorScheme) public var colorScheme
   @Environment(\.isEnabled) private var isEnabled
   @FocusState private var isFocused: Bool
@@ -115,10 +113,9 @@ public struct SUBezierSearch: View, Themeable {
   }
 
   private var promptText: Text {
-    let typography = BezierBaseInputConstant.textTypography
-    return Text(self.placeholder)
-      .font(self.fontFamily.font(size: typography.fontSize, weight: typography.resolvedWeight))
-      .kerning(typography.letterSpacing)
+    Text(self.placeholder)
+      .font(BezierBaseInputConstant.textTypography.font)
+      .kerning(BezierBaseInputConstant.textTypography.letterSpacing)
       .foregroundColor(self.palette(BezierBaseInputConstant.placeholderColor))
   }
 

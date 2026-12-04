@@ -158,7 +158,6 @@ public final class BezierFloatingBanner: UIView, BezierComponentable {
     self.refreshContent()
     self.refreshClickArea()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshContent() }
   }
 
   private func setUpLeadingIcon() {

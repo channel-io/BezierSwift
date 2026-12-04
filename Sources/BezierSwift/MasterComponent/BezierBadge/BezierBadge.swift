@@ -134,7 +134,6 @@ public final class BezierBadge: UIView, BezierComponentable {
 
     self.refreshLayout()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshContent() }
   }
 
   // MARK: - Layout Update

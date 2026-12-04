@@ -144,7 +144,6 @@ public final class BezierTag: UIView, BezierComponentable {
 
     self.refreshLayout()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshContent() }
   }
 
   // MARK: - Layout Update

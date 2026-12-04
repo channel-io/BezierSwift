@@ -153,7 +153,6 @@ public final class BezierCheckbox: UIControl, BezierComponentable {
     self.refreshText()
     self.refreshEnabled()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshText() }
   }
 
   // MARK: - Trait

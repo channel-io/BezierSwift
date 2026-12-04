@@ -78,7 +78,6 @@ public final class BezierAvatarGroup: UIView, BezierComponentable {
     self.heightConstraint = height
 
     self.refresh()
-    BezierFontFamily.standard.observe(self) { $0.refresh() }
   }
 
   public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {

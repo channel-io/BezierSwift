@@ -12,7 +12,6 @@ import UIKit
 /// 높이는 기본 64pt(2행)에서 내용에 따라 최대 160pt(6행)까지 자동 확장되고, 초과분은 내부 스크롤로 표시된다.
 /// Return은 줄 바꿈이다 — 제출 동작이 없으므로 `onSubmit`은 호출되지 않는다.
 public struct SUBezierTextArea: View, Themeable {
-  @ObservedObject private var fontFamily = BezierFontFamily.standard
   @Environment(\.colorScheme) public var colorScheme
   @Environment(\.isEnabled) private var isEnabled
   @State private var isFocused = false
@@ -109,10 +108,7 @@ public struct SUBezierTextArea: View, Themeable {
       BezierTextAreaTextEntry(
         text: self.$text,
         placeholder: self.placeholder,
-        font: self.fontFamily.uiFont(
-          size: BezierBaseInputConstant.textTypography.fontSize,
-          weight: BezierBaseInputConstant.textTypography.resolvedWeight.uiKitWeight
-        ),
+        font: BezierBaseInputConstant.textTypography.uiFont,
         textColor: UIColor(self.palette(BezierBaseInputConstant.textColor)),
         keyboardType: self.keyboardType,
         isEnabled: self.isEnabled,

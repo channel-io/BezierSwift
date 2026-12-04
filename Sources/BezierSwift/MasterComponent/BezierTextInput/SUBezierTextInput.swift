@@ -10,8 +10,6 @@ import SwiftUI
 /// 너비는 컨테이너가 결정한다 — 기본으로 부모 폭을 채운다. 높이는 `size`에 따라 고정된다.
 /// 키보드 옵션·제출 처리는 표준 modifier(`.keyboardType`, `.onSubmit` 등)를 밖에서 적용하면 내부 텍스트 필드로 전파된다.
 public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable {
-  @ObservedObject private var fontFamily = BezierFontFamily.standard
-
   @Environment(\.colorScheme) public var colorScheme
   @Environment(\.isEnabled) private var isEnabled
   @FocusState private var isFocused: Bool
@@ -129,10 +127,9 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   }
 
   private var promptText: Text {
-    let typography = BezierBaseInputConstant.textTypography
-    return Text(self.placeholder)
-      .font(self.fontFamily.font(size: typography.fontSize, weight: typography.resolvedWeight))
-      .kerning(typography.letterSpacing)
+    Text(self.placeholder)
+      .font(BezierBaseInputConstant.textTypography.font)
+      .kerning(BezierBaseInputConstant.textTypography.letterSpacing)
       .foregroundColor(self.palette(BezierBaseInputConstant.placeholderColor))
   }
 

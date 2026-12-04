@@ -12,8 +12,6 @@ import SwiftUI
 /// `fixedSize(horizontal:)`를 건다), 폭을 채워야 하면 컨테이너 쪽에서 레이아웃을 잡는다.
 /// UIKit `BezierButton`은 컨테이너 제약으로 hug·fill을 모두 만들 수 있다.
 public struct SUBezierButton: View, Themeable {
-  @ObservedObject private var fontFamily = BezierFontFamily.standard
-
   private let size: BezierButtonSize
   private let variant: BezierButtonVariant
   private let semantic: BezierButtonSemantic
@@ -112,7 +110,7 @@ public struct SUBezierButton: View, Themeable {
       }
 
       if let title = self.title, !title.isEmpty {
-        let uiFont = self.fontFamily.uiFont(size: self.size.fontSize, weight: self.size.fontWeight)
+        let uiFont = self.size.uiFont
         let lineSpacing = max(0, self.size.lineHeight - uiFont.lineHeight)
 
         Text(title)

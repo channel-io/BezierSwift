@@ -206,7 +206,6 @@ public final class BezierTextInput: UIView, BezierComponentable {
     self.refreshEnabled()
     self.refreshClearButton()
     self.refreshAppearance()
-    BezierFontFamily.standard.observe(self) { $0.refreshAppearance() }
   }
 
   private func setUpSlotContainers() {

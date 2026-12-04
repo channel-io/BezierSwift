@@ -20,6 +20,7 @@ struct BezierFontConfigurationTests {
     let brand = try #require(UIFont(name: "HelveticaNeue-Bold", size: 24))
     let replacement = try #require(UIFont(name: "Georgia", size: 22))
     let codeFont = try #require(UIFont(name: "CourierNewPS-BoldMT", size: 19))
+    let replacementCodeFont = try #require(UIFont(name: "Menlo-Regular", size: 21))
 
     BezierSwift.setFont(brand)
     #expect(regular.uiFont == brand.withSize(regular.fontSize))
@@ -28,21 +29,48 @@ struct BezierFontConfigurationTests {
     #expect(code.uiFont == codeDefault)
 
     BezierSwift.setMonospaceFont(codeFont)
+    #expect(code.uiFont == codeFont.withSize(code.fontSize))
+    #expect(regular.uiFont == brand.withSize(regular.fontSize))
+
     BezierSwift.setFont(replacement)
     #expect(BezierFont.bold14.uiFont == replacement.withSize(14))
     #expect(BezierButtonSize.large.uiFont == replacement.withSize(16))
     #expect(regular.sizeAttributes()[.font] as? UIFont == replacement.withSize(regular.fontSize))
     #expect(code.uiFont == codeFont.withSize(code.fontSize))
 
+    BezierSwift.setMonospaceFont(replacementCodeFont)
+    #expect(code.uiFont == replacementCodeFont.withSize(code.fontSize))
+    #expect(regular.uiFont == replacement.withSize(regular.fontSize))
+
     BezierSwift.setFont(nil)
     #expect(regular.uiFont == standardDefault)
-    #expect(code.uiFont == codeFont.withSize(code.fontSize))
+    #expect(code.uiFont == replacementCodeFont.withSize(code.fontSize))
 
     BezierSwift.setMonospaceFont(nil)
     #expect(code.uiFont == codeDefault)
   }
 
-  @Test func existingUIKitTextUpdatesAndRestoresItsDefault() throws {
+  @Test func previouslyResolvedTypographyKeepsItsFont() throws {
+    defer { BezierSwift.setFont(nil) }
+
+    let token = BTSemanticToken.textMedium()
+    let brand = try #require(UIFont(name: "Georgia-Bold", size: 26))
+    let component = BezierTextArea()
+    let expected = brand.withSize(token.fontSize)
+
+    BezierSwift.setFont(brand)
+    let uiFont = token.uiFont
+    let font = token.font
+    let attributed = token.attributedString(component, text: "Sample")
+
+    BezierSwift.setFont(nil)
+    #expect(uiFont == expected)
+    #expect(font == Font(expected))
+    #expect(attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == expected)
+    #expect(token.uiFont != expected)
+  }
+
+  @Test func existingUIKitTextUpdatesWhenAppearanceIsReapplied() throws {
     defer { BezierSwift.setFont(nil) }
 
     let area = BezierTextArea(placeholder: "Placeholder")
@@ -50,49 +78,44 @@ struct BezierFontConfigurationTests {
     let textView = try #require(area.subviews.compactMap { $0 as? UITextView }.first)
     let baseline = try #require(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
     let brand = try #require(UIFont(name: "Georgia-Bold", size: 26))
+    let customFont = brand.withSize(baseline.pointSize)
 
     BezierSwift.setFont(brand)
-    #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont
-      == brand.withSize(baseline.pointSize))
+    #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == baseline)
+
+    area.componentTheme = .normal
+    #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
     #expect(area.text == "Text that is already displayed")
 
     BezierSwift.setFont(nil)
+    #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
+
+    area.componentTheme = .normal
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == baseline)
   }
 
-  @Test func existingSwiftUITextUpdatesWhenCodeFontChanges() async throws {
-    var textWidth: CGFloat = 0
-    let sample = String(repeating: "i", count: 20)
-    let host = UIHostingController(
-      rootView: Text(sample)
+  @Test func swiftUIStyleResolvesTheFontWhenApplied() throws {
+    defer { BezierSwift.setMonospaceFont(nil) }
+
+    func styledText() -> some View {
+      Text(String(repeating: "i", count: 20))
         .applyBezierFontStyle(.codeMedium)
         .fixedSize()
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { textWidth = $0 }
-    )
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 320))
-    window.rootViewController = host
-    window.makeKeyAndVisible()
-    defer {
-      window.isHidden = true
-      window.rootViewController = nil
-      BezierSwift.setMonospaceFont(nil)
     }
 
-    try await self.waitForLayout { textWidth > 0 }
-    let initialWidth = textWidth
+    let host = UIHostingController(rootView: styledText())
+    let availableSize = CGSize(width: 390, height: 320)
+    let initialWidth = host.sizeThatFits(in: availableSize).width
+    #expect(initialWidth > 0)
     let replacement = try #require(UIFont(name: "HelveticaNeue", size: 14))
     BezierSwift.setMonospaceFont(replacement)
-    try await self.waitForLayout { textWidth < initialWidth }
+    #expect(host.sizeThatFits(in: availableSize).width == initialWidth)
+
+    host.rootView = styledText()
+    #expect(host.sizeThatFits(in: availableSize).width < initialWidth)
 
     BezierSwift.setMonospaceFont(nil)
-    try await self.waitForLayout { textWidth == initialWidth }
-  }
-
-  private func waitForLayout(_ condition: () -> Bool) async throws {
-    for _ in 0..<100 {
-      if condition() { return }
-      try await Task.sleep(for: .milliseconds(10))
-    }
-    try #require(condition())
+    host.rootView = styledText()
+    #expect(host.sizeThatFits(in: availableSize).width == initialWidth)
   }
 }
