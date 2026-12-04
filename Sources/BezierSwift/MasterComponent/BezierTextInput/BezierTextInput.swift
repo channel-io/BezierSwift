@@ -526,6 +526,17 @@ private final class BezierTextInputTextField: UITextField {
     }
   }
 
+  override func becomeFirstResponder() -> Bool {
+    let didBecome = super.becomeFirstResponder()
+    // secure 필드는 포커스를 다시 얻은 뒤 첫 입력에서 기존 값을 통째로 지운다 — 값을 입력으로 다시 넣어 이어 쓰게 한다
+    guard didBecome, self.isSecureTextEntry, let currentText = self.text, !currentText.isEmpty else {
+      return didBecome
+    }
+    self.text = ""
+    self.insertText(currentText)
+    return didBecome
+  }
+
   override func caretRect(for position: UITextPosition) -> CGRect {
     guard self.hidesCaret else { return super.caretRect(for: position) }
     // 캐럿 뷰는 이 rect를 그대로 frame으로 받는다 — 크기를 0으로 접어 렌더 결과를 없앤다.
