@@ -31,7 +31,6 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   /// - `hasError`: 에러 보더 표시. 원인·해결 방법 메시지를 함께 노출해야 한다.
   /// - `isReadOnly`: 편집만 차단하고 텍스트 선택·복사는 유지한다.
   /// - `allowClear`: 편집 중 값이 있을 때 값을 한 번에 지우는 clear 버튼을 표시한다.
-  /// - `passwordToggle`: 입력값을 가린 채 시작하고, 가림·보임을 전환하는 버튼을 표시한다.
   /// - 슬롯에는 아이콘 또는 `SUBezierTextInputAffix`를 넣는다.
   public init(
     text: Binding<String>,
@@ -179,7 +178,6 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
       Button {
         let wasFocused = self.isFocused
         self.isPasswordRevealed.toggle()
-        // SecureField ↔ TextField 교체로 포커스 대상 뷰가 바뀌어 포커스가 풀린다 — 편집 중이었다면 다시 잡는다
         if wasFocused { self.isFocused = true }
       } label: {
         (self.isPasswordRevealed ? BezierIcon.viewOff : BezierIcon.view).image
