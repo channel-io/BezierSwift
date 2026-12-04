@@ -13,6 +13,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   @Environment(\.colorScheme) public var colorScheme
   @Environment(\.isEnabled) private var isEnabled
   @FocusState private var isFocused: Bool
+  @State private var isPasswordRevealed = false
 
   @Binding private var text: String
   private let placeholder: String
@@ -21,6 +22,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   private let hasError: Bool
   private let isReadOnly: Bool
   private let allowClear: Bool
+  private let passwordToggle: Bool
   private let leading: Leading
   private let trailing: Trailing
 
@@ -29,6 +31,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   /// - `hasError`: 에러 보더 표시. 원인·해결 방법 메시지를 함께 노출해야 한다.
   /// - `isReadOnly`: 편집만 차단하고 텍스트 선택·복사는 유지한다.
   /// - `allowClear`: 편집 중 값이 있을 때 값을 한 번에 지우는 clear 버튼을 표시한다.
+  /// - `passwordToggle`: 입력값을 가린 채 시작하고, 가림·보임을 전환하는 버튼을 표시한다.
   /// - 슬롯에는 아이콘 또는 `SUBezierTextInputAffix`를 넣는다.
   public init(
     text: Binding<String>,
@@ -38,6 +41,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
     hasError: Bool = false,
     isReadOnly: Bool = false,
     allowClear: Bool = false,
+    passwordToggle: Bool = false,
     @ViewBuilder leadingContent: () -> Leading,
     @ViewBuilder trailingContent: () -> Trailing
   ) {
@@ -48,6 +52,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
     self.hasError = hasError
     self.isReadOnly = isReadOnly
     self.allowClear = allowClear
+    self.passwordToggle = passwordToggle
     self.leading = leadingContent()
     self.trailing = trailingContent()
   }
@@ -58,6 +63,7 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
       self.fieldView
       self.trailingView
       self.clearButtonView
+      self.passwordToggleButtonView
     }
     .padding(.horizontal, BezierBaseInputConstant.horizontalPadding)
     .frame(height: self.metric.height)
@@ -114,6 +120,15 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
         .truncationMode(.tail)
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
+    } else if self.passwordToggle, !self.isPasswordRevealed {
+      SecureField("", text: self.$text, prompt: self.promptText)
+        .focused(self.$isFocused)
+        .textFieldStyle(.plain)
+        .applyBezierFontStyle(
+          BezierBaseInputConstant.textTypography,
+          semanticColorToken: BezierBaseInputConstant.textColor
+        )
+        .frame(maxWidth: .infinity)
     } else {
       TextField("", text: self.$text, prompt: self.promptText)
         .focused(self.$isFocused)
@@ -159,6 +174,26 @@ public struct SUBezierTextInput<Leading: View, Trailing: View>: View, Themeable 
   }
 
   @ViewBuilder
+  private var passwordToggleButtonView: some View {
+    if self.passwordToggle {
+      Button {
+        let wasFocused = self.isFocused
+        self.isPasswordRevealed.toggle()
+        // SecureField ↔ TextField 교체로 포커스 대상 뷰가 바뀌어 포커스가 풀린다 — 편집 중이었다면 다시 잡는다
+        if wasFocused { self.isFocused = true }
+      } label: {
+        (self.isPasswordRevealed ? BezierIcon.viewOff : BezierIcon.view).image
+          .foregroundColor(self.palette(BezierBaseInputConstant.iconColor))
+          .frame(
+            width: BezierBaseInputConstant.systemElementLength,
+            height: BezierBaseInputConstant.systemElementLength
+          )
+      }
+      .buttonStyle(.plain)
+    }
+  }
+
+  @ViewBuilder
   private var borderOverlay: some View {
     if let borderColor = BezierBaseInputAppearance.borderColor(variant: self.variant.base, state: self.state) {
       RoundedRectangle(cornerRadius: self.metric.cornerRadius)
@@ -178,7 +213,8 @@ extension SUBezierTextInput where Leading == EmptyView, Trailing == EmptyView {
     size: BezierTextInputSize = .medium,
     hasError: Bool = false,
     isReadOnly: Bool = false,
-    allowClear: Bool = false
+    allowClear: Bool = false,
+    passwordToggle: Bool = false
   ) {
     self.init(
       text: text,
@@ -188,6 +224,7 @@ extension SUBezierTextInput where Leading == EmptyView, Trailing == EmptyView {
       hasError: hasError,
       isReadOnly: isReadOnly,
       allowClear: allowClear,
+      passwordToggle: passwordToggle,
       leadingContent: { EmptyView() },
       trailingContent: { EmptyView() }
     )
@@ -204,6 +241,7 @@ extension SUBezierTextInput where Trailing == EmptyView {
     hasError: Bool = false,
     isReadOnly: Bool = false,
     allowClear: Bool = false,
+    passwordToggle: Bool = false,
     @ViewBuilder leadingContent: () -> Leading
   ) {
     self.init(
@@ -214,6 +252,7 @@ extension SUBezierTextInput where Trailing == EmptyView {
       hasError: hasError,
       isReadOnly: isReadOnly,
       allowClear: allowClear,
+      passwordToggle: passwordToggle,
       leadingContent: leadingContent,
       trailingContent: { EmptyView() }
     )
@@ -230,6 +269,7 @@ extension SUBezierTextInput where Leading == EmptyView {
     hasError: Bool = false,
     isReadOnly: Bool = false,
     allowClear: Bool = false,
+    passwordToggle: Bool = false,
     @ViewBuilder trailingContent: () -> Trailing
   ) {
     self.init(
@@ -240,6 +280,7 @@ extension SUBezierTextInput where Leading == EmptyView {
       hasError: hasError,
       isReadOnly: isReadOnly,
       allowClear: allowClear,
+      passwordToggle: passwordToggle,
       leadingContent: { EmptyView() },
       trailingContent: trailingContent
     )
@@ -252,6 +293,7 @@ struct SUBezierTextInput_Previews: PreviewProvider {
       SUBezierTextInput(text: .constant(""), placeholder: "예: hong@company.com")
       SUBezierTextInput(text: .constant("hong@company.com"), size: .small)
       SUBezierTextInput(text: .constant("wrong value"), hasError: true)
+      SUBezierTextInput(text: .constant("password"), passwordToggle: true)
       SUBezierTextInput(text: .constant("read only value"), isReadOnly: true)
       SUBezierTextInput(text: .constant("disabled value"))
         .disabled(true)

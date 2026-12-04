@@ -120,7 +120,7 @@
 ### 시스템 자동 요소
 
 - **allowClear**: `allowClear=true` + focused + 값 있을 때 cancel-circle-filled(20pt, `iconNeutral`) 표시. 탭 시 값 초기화 후 포커스 유지.
-- **passwordToggle**: `passwordToggle=true` 시 view 형상 아이콘(20pt, `iconNeutral`) 표시. allowClear보다 바깥쪽(더 오른쪽)에 배치.
+- **passwordToggle**: `passwordToggle=true` 시 view 형상 아이콘(20pt, `iconNeutral`) 표시. allowClear보다 바깥쪽(더 오른쪽)에 배치. 탭하면 가림·보임이 전환되고, 보임 상태에서는 `viewOff` 아이콘으로 바뀐다 (§8-2).
 
 ## 6. 디자이너 가이드라인 (Figma component description 인용)
 
@@ -151,14 +151,14 @@
 ## 8. Figma 외 · 협의 사항 (구현 결정 — SSOT 값 아님)
 
 1. **internal BaseInput 레이어**: 후속 TextArea(MOB-6348)·Search(MOB-6347)·Select(MOB-6353)가 BaseInput.md의 공통 시각 언어(배경·보더·radius·패딩·gap·state 해석)를 공유하므로, variant/state/appearance/metric을 `MasterComponent/BezierBaseInput/`의 **internal** 타입으로 분리한다. public 컴포넌트로 노출하지 않는다 (BaseInput.md: "이 문서는 독립 컴포넌트 스펙이 아니다").
-2. **passwordToggle iOS 미구현**: Figma CS에 BOOLEAN으로 존재하나 design spec doc(§3 Anatomy G, §11 Platform)이 **Android 전용**으로 명시 — iOS v1 스코프에서 제외. secure text entry 자체도 미제공 (후속 티켓에서 필요 시 추가).
+2. **passwordToggle iOS 구현**: 초기 v1 스코프에서는 design spec doc(§3 Anatomy G, §11 Platform)의 Android 전용 표기에 따라 제외했으나, 데스크 앱 로그인·회원가입 비밀번호 칸을 v3로 전환하며 추가했다. 켜면 `isSecureTextEntry = true`로 시작하고, 가림 상태에서는 `view`, 보임 상태에서는 `viewOff` 아이콘(20pt, `iconNeutral`)을 표시한다. allowClear와 달리 focus·값 유무와 무관하게 항상 보인다. SwiftUI는 `SecureField` ↔ `TextField` 교체로 구현하며, 교체로 풀리는 포커스를 편집 중이었다면 다시 잡는다.
 3. **state 우선순위**: Figma state 축은 배타적 단일 축. 코드 상태 조합의 해석 순서는 `disabled > readOnly > error > focused > default` (readOnly 중 focus되어도 readOnly 시각 유지, error 중 focus되어도 error 시각 유지).
 4. **INNER_SHADOW → 보더 구현**: spread 1.5 / blur 0 / offset (0,0)의 INNER_SHADOW는 안쪽 1.5pt 라인과 동일 — UIKit `layer.borderWidth = 1.5` (bounds 안쪽 렌더), SwiftUI `strokeBorder(lineWidth: 1.5)` (inset stroke)로 구현.
 5. **UITextField line-height 미적용**: 단일 행 UITextField에 `minimumLineHeight`(24pt) paragraph style을 적용하면 caret·세로 정렬 이상이 생긴다. 컨테이너 높이가 40/48pt로 고정돼 세로 중앙 정렬로 동일한 시각 결과가 나오므로 font(16pt) + kern(-0.1)만 적용한다. SwiftUI도 동일하게 고정 높이 컨테이너 중앙 정렬.
 6. **readOnly 동작**: UIKit은 delegate에서 문자 변경 차단(선택·복사 유지), SwiftUI는 `TextField` 대신 `.textSelection(.enabled)` `Text`로 렌더 (SwiftUI TextField에 readOnly가 없음).
 7. **allowClear 아이콘**: `BezierIcon.cancelCircleFilled` 기존 에셋 사용 (Figma 인스턴스 SVG와 동일 형상 확인). 표시 조건 `allowClear && focused && !text.isEmpty` — readOnly/disabled에서는 미표시.
 8. **allowClear/입력 콜백 API**: UIKit은 `onTextChanged` / `onEditingChanged` / `onSubmit` 클로저, 포커스 제어는 `becomeFirstResponder()`/`resignFirstResponder()` 포워딩 (design spec doc §7 Ref API의 focus/blur 대응). SwiftUI는 `Binding<String>` + 표준 environment 상속(`.keyboardType` 등).
-9. **UIKit 키보드 옵션**: 내부 UITextField가 캡슐화되어 접근 불가하므로 `keyboardType` / `returnKeyType` passthrough만 최소 제공.
+9. **UIKit 키보드 옵션**: 내부 UITextField가 캡슐화되어 접근 불가하므로 `keyboardType` / `returnKeyType` / `autocapitalizationType` / `autocorrectionType` / `textContentType` / `isSecureTextEntry` passthrough만 제공한다. 이메일·URL·비밀번호 입력에 필요한 최소 집합이다. SwiftUI는 표준 modifier(`.textInputAutocapitalization`, `.autocorrectionDisabled`, `.textContentType` 등)가 내부 필드로 전파되므로 별도 파라미터가 없다.
 10. **TextInputAffix**: Figma의 size 축(medium/large)은 두 값의 typography가 동일해 코드에서는 축 없이 단일 뷰로 제공. 슬롯 콘텐츠는 소비자가 생성해 주입하므로 public 타입으로 노출한다 (`Internal/SectionLabel` → public `BezierSectionLabel`과 동일 패턴). Figma description "Do not place standalone"은 doc comment의 단독 배치 금지 안내로 전달한다.
 11. **웹 전용 요소 스코프 제외**: copyButton(웹 전용, Mobile CS에 레이어 없음)·type/selectAllOn*/Ref API 등 bezier-react 전용 props는 미구현.
 12. **readOnly 캐럿 숨김 (UIKit)**: 6의 delegate 차단은 편집만 막고 포커스는 그대로 허용해, 텍스트를 직접 탭하면 캐럿이 깜빡여 편집 가능한 것처럼 보였다. private `UITextField` 서브클래스에서 `caretRect(for:)`를 오버라이드해 readOnly일 때 크기 0 rect를 반환한다 — iOS 26 실측 결과 이 rect가 캐럿 뷰(`UIStandardTextCursorView`)의 frame으로 그대로 전달되므로 캐럿만 사라지고 선택 하이라이트·드래그 핸들은 남는다. 대안 배제 근거: `isEnabled = false`는 선택·복사까지 죽이고, `tintColor = .clear`는 캐럿뿐 아니라 선택 하이라이트·핸들까지 투명하게 만든다. **6과의 관계** — 6은 "편집 차단"(값 불변), 12는 "편집 가능해 보이는 시각 신호 제거"로 역할이 나뉘며 12는 6을 대체하지 않는다. 선택 시 뜨는 context menu는 유지한다(디자인 협의): Cut/Paste 항목이 보여도 6의 delegate 차단이 값 변경을 막아 텍스트가 불변임을 시뮬레이터에서 확인했다.
