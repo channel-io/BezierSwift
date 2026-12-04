@@ -97,6 +97,52 @@ public final class BezierTextInput: UIView, BezierComponentable {
     }
   }
 
+  /// 자동 대문자 규칙. 내부 텍스트 필드에 그대로 전달된다. 이메일·URL 입력에는 `.none`을 쓴다.
+  public var autocapitalizationType: UITextAutocapitalizationType {
+    get { self.textField.autocapitalizationType }
+    set {
+      self.textField.autocapitalizationType = newValue
+      if self.textField.isFirstResponder { self.textField.reloadInputViews() }
+    }
+  }
+
+  /// 자동 고침 여부. 내부 텍스트 필드에 그대로 전달된다.
+  public var autocorrectionType: UITextAutocorrectionType {
+    get { self.textField.autocorrectionType }
+    set {
+      self.textField.autocorrectionType = newValue
+      if self.textField.isFirstResponder { self.textField.reloadInputViews() }
+    }
+  }
+
+  /// 입력 콘텐츠의 의미(이메일·비밀번호·인증 코드 등). 자동 완성·키체인 제안에 쓰인다. 내부 텍스트 필드에 그대로 전달된다.
+  public var textContentType: UITextContentType? {
+    get { self.textField.textContentType }
+    set {
+      self.textField.textContentType = newValue
+      if self.textField.isFirstResponder { self.textField.reloadInputViews() }
+    }
+  }
+
+  /// 입력값을 가릴지 여부. `passwordToggle`이 켜져 있으면 토글 버튼으로도 바뀐다. 기본값 `false`.
+  public var isSecureTextEntry: Bool {
+    get { self.textField.isSecureTextEntry }
+    set {
+      guard self.textField.isSecureTextEntry != newValue else { return }
+      self.textField.isSecureTextEntry = newValue
+      self.refreshPasswordToggleButton()
+    }
+  }
+
+  /// 입력값 가림·보임을 전환하는 버튼을 표시할지 여부. 켜면 `isSecureTextEntry`가 `true`로 시작한다. 기본값 `false`.
+  public var passwordToggle: Bool = false {
+    didSet {
+      guard oldValue != self.passwordToggle else { return }
+      if self.passwordToggle { self.isSecureTextEntry = true }
+      self.refreshPasswordToggleButton()
+    }
+  }
+
   // MARK: - Callbacks
 
   /// 사용자 입력으로 값이 바뀔 때마다 호출된다.
@@ -145,6 +191,12 @@ public final class BezierTextInput: UIView, BezierComponentable {
     return button
   }()
 
+  private let passwordToggleButton: UIButton = {
+    let button = UIButton(type: .system)
+    button.setImage(BezierIcon.view.uiImage, for: .normal)
+    return button
+  }()
+
   // MARK: - Constraints
 
   private var heightConstraint: NSLayoutConstraint?
@@ -179,11 +231,13 @@ public final class BezierTextInput: UIView, BezierComponentable {
     self.setUpSlotContainers()
     self.setUpTextField()
     self.setUpClearButton()
+    self.setUpPasswordToggleButton()
 
     self.rootStackView.addArrangedSubview(self.leadingContainer)
     self.rootStackView.addArrangedSubview(self.textField)
     self.rootStackView.addArrangedSubview(self.trailingContainer)
     self.rootStackView.addArrangedSubview(self.clearButton)
+    self.rootStackView.addArrangedSubview(self.passwordToggleButton)
     self.addSubview(self.rootStackView)
 
     let heightConstraint = self.heightAnchor.constraint(equalToConstant: self.size.metric.height)
@@ -244,6 +298,22 @@ public final class BezierTextInput: UIView, BezierComponentable {
       ),
     ])
     self.clearButton.isHidden = true
+  }
+
+  private func setUpPasswordToggleButton() {
+    self.passwordToggleButton.addAction(
+      UIAction { [weak self] _ in self?.handlePasswordToggle() },
+      for: .touchUpInside
+    )
+    NSLayoutConstraint.activate([
+      self.passwordToggleButton.widthAnchor.constraint(
+        equalToConstant: BezierBaseInputConstant.systemElementLength
+      ),
+      self.passwordToggleButton.heightAnchor.constraint(
+        equalToConstant: BezierBaseInputConstant.systemElementLength
+      ),
+    ])
+    self.passwordToggleButton.isHidden = true
   }
 
   // MARK: - Slot
@@ -349,6 +419,7 @@ public final class BezierTextInput: UIView, BezierComponentable {
     self.textField.defaultTextAttributes = attributes
 
     self.clearButton.tintColor = BezierBaseInputConstant.iconColor.palette(self)
+    self.passwordToggleButton.tintColor = BezierBaseInputConstant.iconColor.palette(self)
     self.textField.hidesCaret = self.isReadOnly
 
     self.refreshPlaceholder()
@@ -375,6 +446,12 @@ public final class BezierTextInput: UIView, BezierComponentable {
     self.clearButton.isHidden = !isVisible
   }
 
+  private func refreshPasswordToggleButton() {
+    self.passwordToggleButton.isHidden = !self.passwordToggle
+    let icon: BezierIcon = self.isSecureTextEntry ? .view : .viewOff
+    self.passwordToggleButton.setImage(icon.uiImage, for: .normal)
+  }
+
   // MARK: - Action
 
   @objc private func handleTap() {
@@ -385,6 +462,16 @@ public final class BezierTextInput: UIView, BezierComponentable {
   @objc private func handleTextChanged() {
     self.onTextChanged?(self.text)
     self.refreshClearButton()
+  }
+
+  private func handlePasswordToggle() {
+    self.isSecureTextEntry.toggle()
+    // 편집 중 secure 전환은 UITextField가 캐럿 위치·글리프 폭을 갱신하지 않는다 — 값을 다시 넣어 재배치시킨다
+    if self.textField.isFirstResponder {
+      let text = self.textField.text
+      self.textField.text = nil
+      self.textField.text = text
+    }
   }
 
   @objc private func handleClear() {

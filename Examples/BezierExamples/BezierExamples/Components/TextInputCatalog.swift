@@ -14,6 +14,7 @@ struct TextInputCatalog: View {
   @State private var isReadOnly = false
   @State private var isEnabled = true
   @State private var allowClear = true
+  @State private var passwordToggle = false
   @State private var leadingKind: SlotKind = .icon
   @State private var trailingKind: SlotKind = .none
   @State private var swiftUIText = ""
@@ -47,6 +48,7 @@ struct TextInputCatalog: View {
       Toggle("isReadOnly", isOn: self.$isReadOnly)
       Toggle("isEnabled", isOn: self.$isEnabled)
       Toggle("allowClear", isOn: self.$allowClear)
+      Toggle("passwordToggle", isOn: self.$passwordToggle)
 
       Picker("leading", selection: self.$leadingKind) {
         ForEach(SlotKind.allCases) { kind in
@@ -81,6 +83,7 @@ struct TextInputCatalog: View {
         hasError: self.hasError,
         isReadOnly: self.isReadOnly,
         allowClear: self.allowClear,
+        passwordToggle: self.passwordToggle,
         leadingContent: { self.leadingSlot },
         trailingContent: { self.trailingSlot }
       )
@@ -130,6 +133,7 @@ struct TextInputCatalog: View {
         isReadOnly: self.isReadOnly,
         isEnabled: self.isEnabled,
         allowClear: self.allowClear,
+        passwordToggle: self.passwordToggle,
         leadingKind: self.leadingKind,
         trailingKind: self.trailingKind
       )
@@ -163,6 +167,7 @@ private struct TextInputUIKitRepresentable: UIViewRepresentable {
   let isReadOnly: Bool
   let isEnabled: Bool
   let allowClear: Bool
+  let passwordToggle: Bool
   let leadingKind: TextInputCatalog.SlotKind
   let trailingKind: TextInputCatalog.SlotKind
 
@@ -198,6 +203,7 @@ private struct TextInputUIKitRepresentable: UIViewRepresentable {
     input.hasError = self.hasError
     input.isReadOnly = self.isReadOnly
     input.isEnabled = self.isEnabled
+    input.passwordToggle = self.passwordToggle
     input.allowClear = self.allowClear
     if input.text != self.text {
       input.text = self.text
