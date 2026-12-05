@@ -39,6 +39,23 @@ public final class BezierSwift {
 }
 
 extension BezierSwift {
+  /// Sets the font for subsequent standard typography lookups. Pass `nil` to restore the system font.
+  /// BezierSwift preserves the supplied face and uses each style's point size.
+  /// Reapply typography to existing views to use the new setting.
+  @MainActor
+  public static func setFont(_ font: UIFont?) {
+    BezierFontFamily.standard.setFont(font)
+  }
+
+  /// Sets the font for subsequent code typography lookups. Pass `nil` to restore the system monospaced font.
+  /// Reapply typography to existing views to use the new setting.
+  @MainActor
+  public static func setMonospaceFont(_ font: UIFont?) {
+    BezierFontFamily.monospace.setFont(font)
+  }
+}
+
+extension BezierSwift {
   @MainActor
   public static func initializeWindow(
     windowScene: UIWindowScene,

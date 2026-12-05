@@ -4,11 +4,13 @@ import BezierSwift
 
 @main
 struct BezierExamplesApp: App {
+  @StateObject private var catalogEnvironment = CatalogEnvironment()
   @State private var bezierWindow: UIWindow?
 
   var body: some Scene {
     WindowGroup {
       RootView()
+        .environmentObject(self.catalogEnvironment)
         .onAppear(perform: self.setupBezierWindowIfNeeded)
     }
   }

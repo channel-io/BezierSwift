@@ -76,11 +76,14 @@ public enum BezierBadgeSize: String, CaseIterable {
 
   public var fontWeight: BTFontWeight { .regular }
 
+  var uiFont: UIFont {
+    BezierFontFamily.standard.uiFont(size: self.fontSize, weight: self.fontWeight.uiKitWeight)
+  }
+
   /// SwiftUI `.lineSpacing` modifier에 전달할 값. UIFont의 line height와 spec의
   /// lineHeight 차이를 보정한다.
   public var lineSpacing: CGFloat {
-    let font = UIFont.systemFont(ofSize: self.fontSize, weight: self.fontWeight.uiKitWeight)
-    return max(0, self.lineHeight - font.lineHeight)
+    max(0, self.lineHeight - self.uiFont.lineHeight)
   }
 
   /// 상·하 line-box 보정을 균등하게 적용하기 위한 vertical padding.
