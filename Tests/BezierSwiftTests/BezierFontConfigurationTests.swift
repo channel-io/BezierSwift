@@ -83,6 +83,11 @@ struct BezierFontConfigurationTests {
     BezierSwift.setFont(brand)
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == baseline)
 
+    let newArea = BezierTextArea()
+    newArea.text = "Text displayed after registration"
+    let newTextView = try #require(self.firstTextView(in: newArea))
+    #expect(newTextView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
+
     area.componentTheme = .normal
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
     #expect(area.text == "Text that is already displayed")
@@ -117,5 +122,61 @@ struct BezierFontConfigurationTests {
     BezierSwift.setMonospaceFont(nil)
     host.rootView = styledText()
     #expect(host.sizeThatFits(in: availableSize).width == initialWidth)
+  }
+
+  @Test func reapplyingFontDuringCompositionKeepsTheTypingFontStable() throws {
+    defer { BezierSwift.setFont(nil) }
+
+    var value = "Start "
+    let binding = Binding(get: { value }, set: { value = $0 })
+    let host = UIHostingController(rootView: SUBezierTextArea(text: binding, placeholder: "Initial"))
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 320))
+    window.rootViewController = host
+    window.makeKeyAndVisible()
+    defer {
+      window.isHidden = true
+      window.rootViewController = nil
+    }
+    window.layoutIfNeeded()
+
+    let textView = try #require(self.firstTextView(in: host.view))
+    try #require(textView.becomeFirstResponder())
+    textView.selectedRange = NSRange(location: value.utf16.count, length: 0)
+    let initialFont = try #require(textView.typingAttributes[.font] as? UIFont)
+    let replacement = try #require(UIFont(name: "Georgia-Bold", size: 22))
+
+    func reapplyStyle(placeholder: String) {
+      host.rootView = SUBezierTextArea(text: binding, placeholder: placeholder)
+      host.view.setNeedsLayout()
+      host.view.layoutIfNeeded()
+    }
+
+    textView.setMarkedText("ㅎ", selectedRange: NSRange(location: 1, length: 0))
+    try #require(textView.markedTextRange != nil)
+    BezierSwift.setFont(replacement)
+    reapplyStyle(placeholder: "Changed")
+    #expect(textView.accessibilityLabel == "Changed")
+    #expect(textView.markedTextRange != nil)
+    #expect(textView.typingAttributes[.font] as? UIFont == initialFont)
+
+    textView.setMarkedText("하", selectedRange: NSRange(location: 1, length: 0))
+    BezierSwift.setFont(nil)
+    reapplyStyle(placeholder: "Restored")
+    #expect(textView.accessibilityLabel == "Restored")
+    #expect(textView.markedTextRange != nil)
+
+    textView.insertText("한")
+    try #require(textView.text == "Start 한")
+    #expect(textView.markedTextRange == nil)
+    let committedFont = try #require(
+      textView.textStorage.attribute(.font, at: textView.textStorage.length - 1, effectiveRange: nil) as? UIFont
+    )
+    // UIKit can substitute the Hangul fallback face when committing the character.
+    #expect(committedFont.fontName != replacement.fontName)
+  }
+
+  private func firstTextView(in view: UIView) -> UITextView? {
+    if let textView = view as? UITextView { return textView }
+    return view.subviews.lazy.compactMap(self.firstTextView(in:)).first
   }
 }

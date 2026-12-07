@@ -43,17 +43,20 @@ iOS는 **400(Regular) / 700(Bold) 이진 체계**를 사용합니다.
 
 ### 앱에서 폰트 설정
 
+앱 초기화 시점에 메인 액터에서 폰트를 등록합니다. 첫 BezierSwift 화면을 만들거나 타이포그래피를 조회하기 전에 호출하면, 처음 렌더링할 때부터 등록한 폰트를 사용합니다.
+
 ```swift
 BezierSwift.setFont(brandFont)                   // 일반 타이포그래피
 BezierSwift.setMonospaceFont(brandCodeFont)       // codeSmall, codeMedium
-
-BezierSwift.setFont(nil)                        // 일반 시스템 폰트로 복원
-BezierSwift.setMonospaceFont(nil)                 // 고정폭 시스템 폰트로 복원
 ```
 
-두 설정은 메인 액터에서 독립적으로 등록, 교체, 해제할 수 있습니다. BezierSwift는 전달받은 `UIFont`의 서체와 굵기로 각 토큰의 크기를 적용합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
+BezierSwift는 전달받은 `UIFont`의 서체와 굵기로 각 토큰의 크기를 적용합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
 
-새 설정은 다음 폰트 조회부터 적용됩니다. 이미 가져온 `Font`, `UIFont`, `NSAttributedString`과 화면에 적용된 스타일은 생성 당시 설정을 유지합니다. 표시 중인 화면에도 새 설정을 쓰려면 앱에서 SwiftUI 스타일을 다시 구성하거나 UIKit 뷰에 새 폰트나 속성 문자열을 적용합니다. BezierExamples의 `Typography` 화면에서 두 방식을 확인할 수 있습니다.
+### 실행 중 폰트 변경
+
+앱 실행 중에도 일반 폰트와 코드 폰트를 독립적으로 교체할 수 있습니다. `setFont(nil)`은 일반 시스템 폰트로, `setMonospaceFont(nil)`은 고정폭 시스템 폰트로 복원합니다. 변경은 다음 폰트 조회나 스타일 생성부터 적용됩니다.
+
+이미 가져온 `Font`, `UIFont`, `NSAttributedString`과 화면에 적용된 스타일은 생성 당시 설정을 유지합니다. 표시 중인 화면의 갱신은 사용처가 담당합니다. 앱에서 SwiftUI 스타일을 다시 구성하거나 UIKit 뷰에 새 폰트나 속성 문자열을 적용합니다. BezierExamples의 `Typography` 화면에서 두 방식을 확인할 수 있습니다.
 
 ### SwiftUI — 텍스트 스타일 적용
 

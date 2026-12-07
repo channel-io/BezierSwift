@@ -211,7 +211,10 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
       DispatchQueue.main.async { uiView.resignFirstResponder() }
     }
 
-    uiView.typingAttributes = self.attributes
+    // Marked text inherits typing attributes. Keep them stable until composition finishes.
+    if uiView.markedTextRange == nil {
+      uiView.typingAttributes = self.attributes
+    }
 
     let isTextOutdated = uiView.text != self.text
     if isTextOutdated {
@@ -267,10 +270,12 @@ private struct BezierTextAreaTextEntry: UIViewRepresentable {
       guard textChanged || styleChanged, textView.markedTextRange == nil else { return }
       self.appliedFont = self.parent.font
       self.appliedTextColor = self.parent.textColor
+      let attributes = self.parent.attributes
       let fullRange = NSRange(location: 0, length: textView.textStorage.length)
       textView.textStorage.beginEditing()
-      textView.textStorage.setAttributes(self.parent.attributes, range: fullRange)
+      textView.textStorage.setAttributes(attributes, range: fullRange)
       textView.textStorage.endEditing()
+      textView.typingAttributes = attributes
     }
 
     func textViewDidChange(_ textView: UITextView) {
