@@ -145,7 +145,7 @@ public enum BCSemanticToken: Equatable {
   case stateActive
   case stateDefault
   case stateFocus
-  case stateWarningDefault
+  case stateWarning
   case surfaceDefault
   case surfaceGlassDefault
   case surfaceGlassHigh
@@ -461,7 +461,7 @@ extension BCSemanticToken {
       return (light: BCGlobalToken.black15.value, dark: BCGlobalToken.white20.value)
     case .stateFocus:
       return (light: BCGlobalToken.black40.value, dark: BCGlobalToken.white40.value)
-    case .stateWarningDefault:
+    case .stateWarning:
       return (light: BCGlobalToken.orange400.value, dark: BCGlobalToken.orange300.value)
     case .surfaceDefault:
       return (light: BCGlobalToken.white100.value, dark: BCGlobalToken.grey900.value)
