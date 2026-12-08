@@ -31,23 +31,29 @@ enum CatalogBackground: String, CaseIterable, Identifiable {
 }
 
 final class CatalogEnvironment: ObservableObject {
-  static let customTextFont = UIFont(name: "Georgia", size: 16)
-  static let customCodeFont = UIFont(name: "CourierNewPSMT", size: 14)
+  private static let customTextDescriptor = UIFont(name: "Georgia", size: 16)?.fontDescriptor
+  private static let customCodeDescriptor = UIFont(name: "CourierNewPSMT", size: 14)?.fontDescriptor
 
   @Published var colorScheme: ColorScheme? = nil
   @Published var dynamicTypeSize: DynamicTypeSize = .large
   @Published var background: CatalogBackground = .system
 
   @Published var usesCustomTextFont = true {
-    didSet { BezierSwift.setFont(self.usesCustomTextFont ? Self.customTextFont : nil) }
+    didSet { self.configureTypography() }
   }
 
   @Published var usesCustomCodeFont = true {
-    didSet { BezierSwift.setMonospaceFont(self.usesCustomCodeFont ? Self.customCodeFont : nil) }
+    didSet { self.configureTypography() }
   }
 
   init() {
-    BezierSwift.setFont(Self.customTextFont)
-    BezierSwift.setMonospaceFont(Self.customCodeFont)
+    self.configureTypography()
+  }
+
+  private func configureTypography() {
+    BezierSwift.configureTypography(.init(
+      standard: self.usesCustomTextFont ? Self.customTextDescriptor : nil,
+      monospace: self.usesCustomCodeFont ? Self.customCodeDescriptor : nil
+    ))
   }
 }

@@ -7,10 +7,7 @@ import UIKit
 @MainActor
 struct BezierFontConfigurationTests {
   @Test func fontFamiliesCanBeReplacedAndResetIndependently() throws {
-    defer {
-      BezierSwift.setFont(nil)
-      BezierSwift.setMonospaceFont(nil)
-    }
+    defer { BezierSwift.configureTypography(.init()) }
 
     let regular = BTSemanticToken.textMedium()
     let bold = BTSemanticToken.textMedium(weight: .bold)
@@ -22,17 +19,17 @@ struct BezierFontConfigurationTests {
     let codeFont = try #require(UIFont(name: "CourierNewPS-BoldMT", size: 19))
     let replacementCodeFont = try #require(UIFont(name: "Menlo-Regular", size: 21))
 
-    BezierSwift.setFont(brand)
+    BezierSwift.configureTypography(.init(standard: brand.fontDescriptor))
     #expect(regular.uiFont == brand.withSize(regular.fontSize))
     #expect(bold.uiFont == brand.withSize(bold.fontSize))
     #expect(regular.font == Font(brand.withSize(regular.fontSize)))
     #expect(code.uiFont == codeDefault)
 
-    BezierSwift.setMonospaceFont(codeFont)
+    BezierSwift.configureTypography(.init(standard: brand.fontDescriptor, monospace: codeFont.fontDescriptor))
     #expect(code.uiFont == codeFont.withSize(code.fontSize))
     #expect(regular.uiFont == brand.withSize(regular.fontSize))
 
-    BezierSwift.setFont(replacement)
+    BezierSwift.configureTypography(.init(standard: replacement.fontDescriptor, monospace: codeFont.fontDescriptor))
     #expect(BezierFont.bold14.uiFont == replacement.withSize(14))
     #expect(BezierButtonSize.large.uiFont == replacement.withSize(16))
     #expect(BezierTagSize.medium.typographyToken.uiFont == replacement.withSize(15))
@@ -42,60 +39,63 @@ struct BezierFontConfigurationTests {
     #expect(regular.sizeAttributes()[.font] as? UIFont == replacement.withSize(regular.fontSize))
     #expect(code.uiFont == codeFont.withSize(code.fontSize))
 
-    BezierSwift.setMonospaceFont(replacementCodeFont)
+    BezierSwift.configureTypography(.init(
+      standard: replacement.fontDescriptor,
+      monospace: replacementCodeFont.fontDescriptor
+    ))
     #expect(code.uiFont == replacementCodeFont.withSize(code.fontSize))
     #expect(regular.uiFont == replacement.withSize(regular.fontSize))
 
-    BezierSwift.setFont(nil)
+    BezierSwift.configureTypography(.init(monospace: replacementCodeFont.fontDescriptor))
     #expect(regular.uiFont == standardDefault)
     #expect(code.uiFont == replacementCodeFont.withSize(code.fontSize))
 
-    BezierSwift.setMonospaceFont(nil)
+    BezierSwift.configureTypography(.init(standard: brand.fontDescriptor))
+    #expect(code.uiFont == codeDefault)
+    #expect(regular.uiFont == brand.withSize(regular.fontSize))
+
+    BezierSwift.configureTypography(.init())
+    #expect(regular.uiFont == standardDefault)
     #expect(code.uiFont == codeDefault)
   }
 
-  @Test func configuredFontsAreCreatedForEachLookup() throws {
-    defer {
-      BezierSwift.setFont(nil)
-      BezierSwift.setMonospaceFont(nil)
-    }
+  @Test func configuredDescriptorsUseTokenSizes() throws {
+    defer { BezierSwift.configureTypography(.init()) }
 
-    let textFont = try #require(UIFont(name: "Georgia-Bold", size: 14))
-    let codeFont = try #require(UIFont(name: "CourierNewPS-BoldMT", size: 14))
-    BezierSwift.setFont(textFont)
-    BezierSwift.setMonospaceFont(codeFont)
+    let textDescriptor = UIFontDescriptor(name: "Georgia-Bold", size: 24)
+    let codeDescriptor = UIFontDescriptor(name: "CourierNewPS-BoldMT", size: 19)
+    BezierSwift.configureTypography(.init(standard: textDescriptor, monospace: codeDescriptor))
 
-    let samples: [(BTSemanticToken, UIFont)] = [
-      (.textMedium(), textFont),
-      (.textXLarge(), textFont),
-      (.codeMedium, codeFont),
-      (.codeSmall, codeFont),
+    let samples: [(BTSemanticToken, String)] = [
+      (.textMedium(), "Georgia-Bold"),
+      (.textXLarge(), "Georgia-Bold"),
+      (.codeMedium, "CourierNewPS-BoldMT"),
+      (.codeSmall, "CourierNewPS-BoldMT"),
     ]
 
-    for (token, registered) in samples {
-      let first = token.uiFont
-      let second = token.uiFont
-      #expect(first !== registered)
-      #expect(second !== first)
-      #expect(first == registered.withSize(token.fontSize))
-      #expect(second == first)
+    for (token, fontName) in samples {
+      let font = token.uiFont
+      let expected = try #require(UIFont(name: fontName, size: token.fontSize))
+      #expect(font.fontName == expected.fontName)
+      #expect(font.pointSize == token.fontSize)
+      #expect(font.fontDescriptor.symbolicTraits.contains(.traitBold))
     }
   }
 
   @Test func previouslyResolvedTypographyKeepsItsFont() throws {
-    defer { BezierSwift.setFont(nil) }
+    defer { BezierSwift.configureTypography(.init()) }
 
     let token = BTSemanticToken.textMedium()
     let brand = try #require(UIFont(name: "Georgia-Bold", size: 26))
     let component = BezierTextArea()
     let expected = brand.withSize(token.fontSize)
 
-    BezierSwift.setFont(brand)
+    BezierSwift.configureTypography(.init(standard: brand.fontDescriptor))
     let uiFont = token.uiFont
     let font = token.font
     let attributed = token.attributedString(component, text: "Sample")
 
-    BezierSwift.setFont(nil)
+    BezierSwift.configureTypography(.init())
     #expect(uiFont == expected)
     #expect(font == Font(expected))
     #expect(attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == expected)
@@ -103,7 +103,7 @@ struct BezierFontConfigurationTests {
   }
 
   @Test func existingUIKitTextUpdatesWhenAppearanceIsReapplied() throws {
-    defer { BezierSwift.setFont(nil) }
+    defer { BezierSwift.configureTypography(.init()) }
 
     let area = BezierTextArea(placeholder: "Placeholder")
     area.text = "Text that is already displayed"
@@ -112,7 +112,7 @@ struct BezierFontConfigurationTests {
     let brand = try #require(UIFont(name: "Georgia-Bold", size: 26))
     let customFont = brand.withSize(baseline.pointSize)
 
-    BezierSwift.setFont(brand)
+    BezierSwift.configureTypography(.init(standard: brand.fontDescriptor))
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == baseline)
 
     let newArea = BezierTextArea()
@@ -124,7 +124,7 @@ struct BezierFontConfigurationTests {
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
     #expect(area.text == "Text that is already displayed")
 
-    BezierSwift.setFont(nil)
+    BezierSwift.configureTypography(.init())
     #expect(textView.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont == customFont)
 
     area.componentTheme = .normal
@@ -132,7 +132,7 @@ struct BezierFontConfigurationTests {
   }
 
   @Test func swiftUIStyleResolvesTheFontWhenApplied() throws {
-    defer { BezierSwift.setMonospaceFont(nil) }
+    defer { BezierSwift.configureTypography(.init()) }
 
     func styledText() -> some View {
       Text(String(repeating: "i", count: 20))
@@ -145,19 +145,19 @@ struct BezierFontConfigurationTests {
     let initialWidth = host.sizeThatFits(in: availableSize).width
     #expect(initialWidth > 0)
     let replacement = try #require(UIFont(name: "HelveticaNeue", size: 14))
-    BezierSwift.setMonospaceFont(replacement)
+    BezierSwift.configureTypography(.init(monospace: replacement.fontDescriptor))
     #expect(host.sizeThatFits(in: availableSize).width == initialWidth)
 
     host.rootView = styledText()
     #expect(host.sizeThatFits(in: availableSize).width < initialWidth)
 
-    BezierSwift.setMonospaceFont(nil)
+    BezierSwift.configureTypography(.init())
     host.rootView = styledText()
     #expect(host.sizeThatFits(in: availableSize).width == initialWidth)
   }
 
   @Test func reapplyingFontDuringCompositionKeepsTheTypingFontStable() throws {
-    defer { BezierSwift.setFont(nil) }
+    defer { BezierSwift.configureTypography(.init()) }
 
     var value = "Start "
     let binding = Binding(get: { value }, set: { value = $0 })
@@ -185,14 +185,14 @@ struct BezierFontConfigurationTests {
 
     textView.setMarkedText("ㅎ", selectedRange: NSRange(location: 1, length: 0))
     try #require(textView.markedTextRange != nil)
-    BezierSwift.setFont(replacement)
+    BezierSwift.configureTypography(.init(standard: replacement.fontDescriptor))
     reapplyStyle(placeholder: "Changed")
     #expect(textView.accessibilityLabel == "Changed")
     #expect(textView.markedTextRange != nil)
     #expect(textView.typingAttributes[.font] as? UIFont == initialFont)
 
     textView.setMarkedText("하", selectedRange: NSRange(location: 1, length: 0))
-    BezierSwift.setFont(nil)
+    BezierSwift.configureTypography(.init())
     reapplyStyle(placeholder: "Restored")
     #expect(textView.accessibilityLabel == "Restored")
     #expect(textView.markedTextRange != nil)
