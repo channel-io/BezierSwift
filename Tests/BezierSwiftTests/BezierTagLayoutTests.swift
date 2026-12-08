@@ -5,6 +5,11 @@ import UIKit
 @Suite("BezierTag Layout - Text Truncation", .serialized)
 @MainActor
 struct BezierTagLayoutTests {
+  @Test func largeTypographyKeepsSpecifiedFontSizeAndLineHeight() {
+    #expect(BezierTagSize.large.fontSize == 16)
+    #expect(BezierTagSize.large.lineHeight == 20)
+  }
+
   @Test("고정 폭에서 긴 라벨은 trailing ellipsis를 사용하고 close 버튼은 보존한다")
   func fixedWidthUsesTrailingEllipsisAndPreservesCloseButton() {
     let tag = BezierTag(size: .xsmall)

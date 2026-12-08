@@ -39,21 +39,12 @@ public final class BezierSwift {
 }
 
 extension BezierSwift {
-  /// Register the standard font during app startup, before creating BezierSwift views.
-  /// BezierSwift preserves the supplied face and uses each style's point size.
-  /// Later calls affect subsequent typography lookups. Pass `nil` to restore the system font.
-  /// The caller reapplies typography to any existing views that should use the new setting.
+  /// Configures standard and code typography before the first lookup, typically at app startup.
+  /// Each token uses its own point size and a nil descriptor selects its system font.
+  /// Subsequent calls replace both settings for future lookups. Reapply typography to update existing views.
   @MainActor
-  public static func setFont(_ font: UIFont?) {
-    BezierFontFamily.standard.setFont(font)
-  }
-
-  /// Register the code font during app startup, before creating BezierSwift views.
-  /// Later calls affect subsequent typography lookups. Pass `nil` to restore the system monospaced font.
-  /// The caller reapplies typography to any existing views that should use the new setting.
-  @MainActor
-  public static func setMonospaceFont(_ font: UIFont?) {
-    BezierFontFamily.monospace.setFont(font)
+  public static func configureTypography(_ configuration: BezierTypographyConfiguration) {
+    BezierFontFamily.configure(configuration)
   }
 }
 
