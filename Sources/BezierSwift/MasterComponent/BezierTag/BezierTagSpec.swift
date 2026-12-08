@@ -76,9 +76,12 @@ public enum BezierTagSize: String, CaseIterable {
 
   public var fontWeight: BTFontWeight { .regular }
 
+  var uiFont: UIFont {
+    BezierFontFamily.standard.uiFont(size: self.fontSize, weight: self.fontWeight.uiKitWeight)
+  }
+
   public var lineSpacing: CGFloat {
-    let font = UIFont.systemFont(ofSize: self.fontSize, weight: self.fontWeight.uiKitWeight)
-    return max(0, self.lineHeight - font.lineHeight)
+    max(0, self.lineHeight - self.uiFont.lineHeight)
   }
 
   public var verticalLineSpacing: CGFloat { self.lineSpacing / 2 }

@@ -9,7 +9,7 @@ Bezier Typography V3는 크로스 플랫폼 공통 명세 기반의 시멘틱 �
 ### 2-tier 위계
 
 - **Global Token** (`BTGlobalToken`) — internal
-  - FontSize, LineHeight, LetterSpacing, FontFamily 원시 값
+  - FontSize, LineHeight, LetterSpacing 원시 값
   - 외부 노출 없음, Semantic Token 내부에서만 참조
 - **Semantic Token** (`BTSemanticToken`) — public
   - Global Token을 조합한 22개 시멘틱 토큰
@@ -25,7 +25,7 @@ Bezier Typography V3는 크로스 플랫폼 공통 명세 기반의 시멘틱 �
 | **Caption** | `captionMedium`, `captionSmall` | 타임스탬프, 헬퍼 텍스트 | 기본 400, bold 700 |
 | **Code** | `codeMedium`, `codeSmall` | 코드 블록, 인라인 코드 | 400 고정, monospace |
 
-### Weight 정책
+### 기본 시스템 폰트의 굵기
 
 iOS는 **400(Regular) / 700(Bold) 이진 체계**를 사용합니다.
 
@@ -40,6 +40,23 @@ iOS는 **400(Regular) / 700(Bold) 이진 체계**를 사용합니다.
 ---
 
 ## 사용 가이드
+
+### 앱에서 폰트 설정
+
+앱 초기화 시점에 메인 액터에서 폰트를 등록합니다. 첫 BezierSwift 화면을 만들거나 타이포그래피를 조회하기 전에 호출하면, 처음 렌더링할 때부터 등록한 폰트를 사용합니다.
+
+```swift
+BezierSwift.setFont(brandFont)                   // 일반 타이포그래피
+BezierSwift.setMonospaceFont(brandCodeFont)       // codeSmall, codeMedium
+```
+
+BezierSwift는 전달받은 `UIFont`의 서체와 굵기로 각 토큰의 크기를 적용합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
+
+### 실행 중 폰트 변경
+
+앱 실행 중에도 일반 폰트와 코드 폰트를 독립적으로 교체할 수 있습니다. `setFont(nil)`은 일반 시스템 폰트로, `setMonospaceFont(nil)`은 고정폭 시스템 폰트로 복원합니다. 변경은 다음 폰트 조회나 스타일 생성부터 적용됩니다.
+
+이미 가져온 `Font`, `UIFont`, `NSAttributedString`과 화면에 적용된 스타일은 생성 당시 설정을 유지합니다. 표시 중인 화면의 갱신은 사용처가 담당합니다. 앱에서 SwiftUI 스타일을 다시 구성하거나 UIKit 뷰에 새 폰트나 속성 문자열을 적용합니다. BezierExamples의 `Typography` 화면에서 두 방식을 확인할 수 있습니다.
 
 ### SwiftUI — 텍스트 스타일 적용
 

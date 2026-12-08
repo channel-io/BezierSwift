@@ -34,11 +34,12 @@ public struct SUBezierBadge: View, Themeable {
       }
       if let label = self.label, !label.isEmpty {
         // TYPO-MIGRATION: Figma raw 값을 직접 사용. 추후 BTSemanticToken으로 통합 예정 (BezierBadgeSpec.swift 참고).
+        let lineSpacing = self.size.lineSpacing
         Text(label)
-          .font(.system(size: self.size.fontSize, weight: self.size.fontWeight.swiftUIWeight))
+          .font(BezierFontFamily.standard.font(size: self.size.fontSize, weight: self.size.fontWeight))
           .tracking(self.size.letterSpacing)
-          .lineSpacing(self.size.lineSpacing)
-          .padding(.vertical, self.size.verticalLineSpacing)
+          .lineSpacing(lineSpacing)
+          .padding(.vertical, lineSpacing / 2)
           .foregroundColor(self.palette(self.variant.foregroundToken))
           .padding(.horizontal, self.size.textHorizontalPadding)
           .lineLimit(1)
