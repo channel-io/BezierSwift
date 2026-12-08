@@ -35,6 +35,10 @@ struct BezierFontConfigurationTests {
     BezierSwift.setFont(replacement)
     #expect(BezierFont.bold14.uiFont == replacement.withSize(14))
     #expect(BezierButtonSize.large.uiFont == replacement.withSize(16))
+    #expect(BezierTagSize.medium.typographyToken.uiFont == replacement.withSize(15))
+    #expect(BezierBadgeSize.medium.typographyToken.font == Font(replacement.withSize(15)))
+    #expect(BezierTagSize.medium.lineHeight == 18)
+    #expect(BezierBadgeSize.medium.lineHeight == 18)
     #expect(regular.sizeAttributes()[.font] as? UIFont == replacement.withSize(regular.fontSize))
     #expect(code.uiFont == codeFont.withSize(code.fontSize))
 
@@ -48,6 +52,34 @@ struct BezierFontConfigurationTests {
 
     BezierSwift.setMonospaceFont(nil)
     #expect(code.uiFont == codeDefault)
+  }
+
+  @Test func configuredFontsAreCreatedForEachLookup() throws {
+    defer {
+      BezierSwift.setFont(nil)
+      BezierSwift.setMonospaceFont(nil)
+    }
+
+    let textFont = try #require(UIFont(name: "Georgia-Bold", size: 14))
+    let codeFont = try #require(UIFont(name: "CourierNewPS-BoldMT", size: 14))
+    BezierSwift.setFont(textFont)
+    BezierSwift.setMonospaceFont(codeFont)
+
+    let samples: [(BTSemanticToken, UIFont)] = [
+      (.textMedium(), textFont),
+      (.textXLarge(), textFont),
+      (.codeMedium, codeFont),
+      (.codeSmall, codeFont),
+    ]
+
+    for (token, registered) in samples {
+      let first = token.uiFont
+      let second = token.uiFont
+      #expect(first !== registered)
+      #expect(second !== first)
+      #expect(first == registered.withSize(token.fontSize))
+      #expect(second == first)
+    }
   }
 
   @Test func previouslyResolvedTypographyKeepsItsFont() throws {

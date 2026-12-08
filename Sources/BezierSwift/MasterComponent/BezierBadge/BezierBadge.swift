@@ -188,13 +188,13 @@ public final class BezierBadge: UIView, BezierComponentable {
     self.leadingImageView.tintColor = foregroundToken.palette(self)
 
     if let label = self.label, !label.isEmpty {
-      // TYPO-MIGRATION: Figma raw 값을 직접 사용. 추후 BTSemanticToken으로 통합 예정 (BezierBadgeSpec.swift 참고).
-      let font = self.size.uiFont
+      let typography = self.size.typographyToken
+      let font = typography.uiFont
       self.titleLabel.attributedText = label.applyBezierFont(
         height: self.size.lineHeight,
         font: font,
         color: foregroundToken.palette(self),
-        letterSpacing: self.size.letterSpacing,
+        letterSpacing: typography.letterSpacing,
         alignment: .center,
         lineBreakMode: .byTruncatingTail,
         baselineOffset: (self.size.lineHeight - font.lineHeight) / 2

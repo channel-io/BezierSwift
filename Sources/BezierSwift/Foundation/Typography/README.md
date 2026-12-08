@@ -50,7 +50,7 @@ BezierSwift.setFont(brandFont)                   // 일반 타이포그래피
 BezierSwift.setMonospaceFont(brandCodeFont)       // codeSmall, codeMedium
 ```
 
-BezierSwift는 전달받은 `UIFont`의 서체와 굵기로 각 토큰의 크기를 적용합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
+BezierSwift는 등록한 `UIFont`의 서체와 굵기를 유지하고, 조회할 때마다 토큰 크기의 폰트 인스턴스를 생성합니다. 같은 설정을 사용하는 여러 굵기의 토큰도 등록한 `UIFont`의 굵기로 표시됩니다.
 
 ### 실행 중 폰트 변경
 

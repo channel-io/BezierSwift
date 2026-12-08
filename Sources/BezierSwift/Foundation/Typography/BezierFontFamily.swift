@@ -1,3 +1,4 @@
+import CoreText
 import os
 import SwiftUI
 import UIKit
@@ -15,8 +16,11 @@ final class BezierFontFamily: Sendable {
   }
 
   func customFont(size: CGFloat) -> UIFont? {
-    let font = self.overrideFont.withLock { $0 }
-    return font?.withSize(size)
+    guard let font = self.overrideFont.withLock({ $0 }) else { return nil }
+    let sourceFont = font as CTFont
+    var matrix = CTFontGetMatrix(sourceFont)
+    // UIFont.withSize can return a cached object for repeated requests.
+    return CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(sourceFont), size, &matrix) as UIFont
   }
 
   func uiFont(size: CGFloat, weight: UIFont.Weight) -> UIFont {

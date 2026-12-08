@@ -47,43 +47,29 @@ public enum BezierBadgeSize: String, CaseIterable {
   // 엇갈리게 매핑된다(예: medium = size/large + line-height/medium). BTSemanticToken 의
   // 차원별 raw 값을 조합해 Figma SSOT 와 정합시킨다.
 
-  public var fontSize: CGFloat {
+  var typographyToken: BTSemanticToken {
     switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().fontSize
-    case .small:  return BTSemanticToken.textMedium().fontSize
-    case .medium: return BTSemanticToken.textLarge().fontSize
-    case .large:  return BTSemanticToken.textXLarge().fontSize
+    case .xsmall: return .textXSmall()
+    case .small:  return .textMedium()
+    case .medium: return .textLarge()
+    case .large:  return .textXLarge()
     }
   }
+
+  public var fontSize: CGFloat { self.typographyToken.fontSize }
 
   public var lineHeight: CGFloat {
-    switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().lineHeight
-    case .small:  return BTSemanticToken.textMedium().lineHeight
-    case .medium: return BTSemanticToken.textMedium().lineHeight
-    case .large:  return BTSemanticToken.textLarge().lineHeight
-    }
+    self == .medium ? BTSemanticToken.textMedium().lineHeight : self.typographyToken.lineHeight
   }
 
-  public var letterSpacing: CGFloat {
-    switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().letterSpacing
-    case .small:  return BTSemanticToken.textMedium().letterSpacing
-    case .medium: return BTSemanticToken.textLarge().letterSpacing
-    case .large:  return BTSemanticToken.textXLarge().letterSpacing
-    }
-  }
+  public var letterSpacing: CGFloat { self.typographyToken.letterSpacing }
 
-  public var fontWeight: BTFontWeight { .regular }
-
-  var uiFont: UIFont {
-    BezierFontFamily.standard.uiFont(size: self.fontSize, weight: self.fontWeight.uiKitWeight)
-  }
+  public var fontWeight: BTFontWeight { self.typographyToken.resolvedWeight }
 
   /// SwiftUI `.lineSpacing` modifier에 전달할 값. UIFont의 line height와 spec의
   /// lineHeight 차이를 보정한다.
   public var lineSpacing: CGFloat {
-    max(0, self.lineHeight - self.uiFont.lineHeight)
+    max(0, self.lineHeight - self.typographyToken.uiFont.lineHeight)
   }
 
   /// 상·하 line-box 보정을 균등하게 적용하기 위한 vertical padding.
