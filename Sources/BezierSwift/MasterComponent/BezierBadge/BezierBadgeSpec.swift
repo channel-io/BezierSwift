@@ -59,7 +59,11 @@ public enum BezierBadgeSize: String, CaseIterable {
   public var fontSize: CGFloat { self.typographyToken.fontSize }
 
   public var lineHeight: CGFloat {
-    self == .medium ? BTSemanticToken.textMedium().lineHeight : self.typographyToken.lineHeight
+    switch self {
+    case .medium: return BTSemanticToken.textMedium().lineHeight
+    case .large:  return BTSemanticToken.textLarge().lineHeight
+    default:      return self.typographyToken.lineHeight
+    }
   }
 
   public var letterSpacing: CGFloat { self.typographyToken.letterSpacing }
