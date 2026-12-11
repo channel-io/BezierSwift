@@ -111,7 +111,7 @@ private struct ColorTokenGroup: Identifiable {
       ColorTokenSpec(.stateActive,  "state-active"),
       ColorTokenSpec(.stateDefault, "state-default"),
       ColorTokenSpec(.stateFocus,   "state-focus"),
-      ColorTokenSpec(.stateWarningDefault, "state-warning-default"),
+      ColorTokenSpec(.stateWarning, "state-warning"),
     ]),
     ColorTokenGroup(title: "Chart", tokens: [
       ColorTokenSpec(.chartThemeDefault01, "chart-theme-default-01"),

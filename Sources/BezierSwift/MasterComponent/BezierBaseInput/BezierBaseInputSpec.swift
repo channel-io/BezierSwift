@@ -93,7 +93,7 @@ enum BezierBaseInputAppearance {
   ) -> BCSemanticToken? {
     switch state {
     case .focused: return .stateActive
-    case .error: return .stateWarningDefault
+    case .error: return .stateWarning
     case .default, .readOnly, .disabled:
       switch variant {
       case .primary: return .stateDefault
