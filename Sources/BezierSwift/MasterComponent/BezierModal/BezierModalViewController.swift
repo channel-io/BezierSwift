@@ -195,7 +195,6 @@ extension BezierModalViewController {
     }
   }
 
-  // 화면 하단에 붙지 않은 키보드(iPad 플로팅 등)는 모달을 가리지 않으므로 0으로 본다
   private func dockedKeyboardHeight(for screenFrame: CGRect) -> CGFloat {
     guard let screenSpace = self.view.window?.screen.coordinateSpace else { return 0 }
     let frame = self.view.convert(screenFrame, from: screenSpace)
@@ -204,7 +203,6 @@ extension BezierModalViewController {
     return intersection.isNull ? 0 : intersection.height
   }
 
-  // 모달이 뜨기 전에 이미 올라와 있던 키보드는 notification을 받지 못하므로 한 번 보정한다
   private func syncKeyboardHeightFromLayoutGuide() {
     self.view.layoutIfNeeded()
     let guideFrame = self.view.keyboardLayoutGuide.layoutFrame
