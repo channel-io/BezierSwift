@@ -132,9 +132,79 @@ struct ModalCatalog: View {
         return button
       }
       .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+        button.title = "Present (키보드 + 스크롤뷰 260)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            presenter.present(Self.makeScrollFormModal(scrollHeight: 260, fieldCount: 12), animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+        button.title = "Present (키보드 + 스크롤뷰 520)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            presenter.present(Self.makeScrollFormModal(scrollHeight: 520, fieldCount: 20), animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
     }
     .frame(maxWidth: .infinity)
     .padding(.vertical, 24)
+  }
+
+  private static func makeScrollFormModal(scrollHeight: CGFloat, fieldCount: Int) -> BezierModalViewController {
+    let fieldStack = UIStackView()
+    fieldStack.axis = .vertical
+    fieldStack.spacing = 12
+    fieldStack.translatesAutoresizingMaskIntoConstraints = false
+    for index in 1...fieldCount {
+      let field = UITextField()
+      field.borderStyle = .roundedRect
+      field.placeholder = "필드 \(index)"
+      fieldStack.addArrangedSubview(field)
+    }
+
+    let scrollView = UIScrollView()
+    scrollView.translatesAutoresizingMaskIntoConstraints = false
+    scrollView.addSubview(fieldStack)
+    NSLayoutConstraint.activate([
+      fieldStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+      fieldStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+      fieldStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor),
+      fieldStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor),
+      scrollView.heightAnchor.constraint(equalToConstant: scrollHeight),
+    ])
+
+    let title = UILabel()
+    title.text = "스크롤 폼 (\(Int(scrollHeight)))"
+    title.font = .systemFont(ofSize: 16, weight: .semibold)
+    title.textAlignment = .center
+
+    let stackView = UIStackView(arrangedSubviews: [title, scrollView])
+    stackView.axis = .vertical
+    stackView.spacing = 12
+    let modalController = BezierModalViewController(contentView: stackView)
+    let close = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+    close.title = "Close"
+    close.addAction(
+      UIAction { [weak modalController] _ in modalController?.dismiss(animated: true) },
+      for: .touchUpInside
+    )
+    stackView.addArrangedSubview(close)
+    return modalController
   }
 
   private static func makeFormModal(fieldCount: Int) -> BezierModalViewController {
