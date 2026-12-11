@@ -51,5 +51,5 @@ public enum BezierCheckboxConstant {
   static let uncheckedBorderColor: BCSemanticToken = .borderNeutralHeavy
   static let checkedBackgroundColor: BCSemanticToken = .fillNeutralHeaviest
   static let iconColor: BCSemanticToken = .iconInverseHeavier
-  static let errorRingColor: BCSemanticToken = .stateWarningDefault
+  static let errorRingColor: BCSemanticToken = .stateWarning
 }
