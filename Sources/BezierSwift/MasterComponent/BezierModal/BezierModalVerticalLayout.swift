@@ -36,7 +36,7 @@ enum BezierModalVerticalLayout {
 
     let lower = availableTop - required.minY
     let upper = availableBottom - required.maxY
-    guard lower <= upper else { return lower }
+    guard lower <= upper else { return actionRect == nil ? lower : upper }
     return min(max(preferredY, lower), upper)
   }
 

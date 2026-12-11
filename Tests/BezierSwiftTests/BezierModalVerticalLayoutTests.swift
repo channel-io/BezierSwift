@@ -72,4 +72,14 @@ extension BezierModalVerticalLayoutTests {
     )
     #expect(y + action.maxY <= 546)
   }
+
+  @Test("액션 영역이 가용 높이보다 커도 하단을 키보드 위에 고정한다")
+  func pinsActionBottomWhenActionExceedsAvailable() {
+    let action = CGRect(x: 0, y: 332, width: 320, height: 168)
+    let y = BezierModalVerticalLayout.originY(
+      modalHeight: 500, preferredCenterY: 52, availableTop: 0, availableBottom: 104,
+      focusRect: nil, actionRect: action
+    )
+    #expect(y + action.maxY == 104)
+  }
 }
