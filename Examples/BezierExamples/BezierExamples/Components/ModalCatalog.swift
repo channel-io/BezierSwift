@@ -104,9 +104,63 @@ struct ModalCatalog: View {
         return button
       }
       .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .primary)
+        button.title = "Present (키보드 + 입력 필드)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            presenter.present(Self.makeFormModal(fieldCount: 1), animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+        button.title = "Present (키보드 + 긴 폼)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            presenter.present(Self.makeFormModal(fieldCount: 8), animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
     }
     .frame(maxWidth: .infinity)
     .padding(.vertical, 24)
+  }
+
+  private static func makeFormModal(fieldCount: Int) -> BezierModalViewController {
+    let stackView = UIStackView()
+    stackView.axis = .vertical
+    stackView.spacing = 12
+    let title = UILabel()
+    title.text = "입력 폼 (\(fieldCount))"
+    title.font = .systemFont(ofSize: 16, weight: .semibold)
+    title.textAlignment = .center
+    stackView.addArrangedSubview(title)
+    for index in 1...fieldCount {
+      let field = UITextField()
+      field.borderStyle = .roundedRect
+      field.placeholder = "필드 \(index)"
+      stackView.addArrangedSubview(field)
+    }
+    let modalController = BezierModalViewController(contentView: stackView)
+    let close = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+    close.title = "Close"
+    close.addAction(
+      UIAction { [weak modalController] _ in modalController?.dismiss(animated: true) },
+      for: .touchUpInside
+    )
+    stackView.addArrangedSubview(close)
+    return modalController
   }
 
   private static func makeSampleContentStackView() -> UIStackView {

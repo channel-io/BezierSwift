@@ -305,3 +305,10 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
     }
   }
 }
+
+extension BezierConfirmModal: BezierModalActionAreaProviding {
+  var actionAreaRect: CGRect? {
+    let buttonsRect = self.convert(self.buttonStackView.bounds, from: self.buttonStackView)
+    return CGRect(x: 0, y: buttonsRect.minY, width: self.bounds.width, height: self.bounds.maxY - buttonsRect.minY)
+  }
+}
