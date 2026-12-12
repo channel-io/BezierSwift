@@ -218,15 +218,16 @@ extension BezierModalViewController {
     constraint.constant = offset
   }
 
+  private var availableBottom: CGFloat {
+    let bottomInset = self.keyboardHeight > 0 ? self.keyboardHeight : self.view.safeAreaInsets.bottom
+    return self.view.bounds.height - bottomInset
+  }
+
   private func makeCenterYOffset() -> CGFloat {
     let bounds = self.view.bounds
     let safeTop = self.view.safeAreaInsets.top
-    let hasKeyboard = self.keyboardHeight > 0
-
-    let availableBottom = hasKeyboard
-      ? bounds.height - self.keyboardHeight
-      : bounds.height - self.view.safeAreaInsets.bottom
-    let preferredCenterY = hasKeyboard ? (safeTop + availableBottom) / 2 : bounds.midY
+    let availableBottom = self.availableBottom
+    let preferredCenterY = self.keyboardHeight > 0 ? (safeTop + availableBottom) / 2 : bounds.midY
 
     let modalHeight = self.modalView.bounds.height
     let actionRect = (self.modalView as? BezierModalActionAreaProviding)?.actionAreaRect
@@ -245,7 +246,7 @@ extension BezierModalViewController {
     guard let responder = self.modalView.firstResponderDescendant() else { return nil }
     let fieldRect = responder.convert(responder.bounds, to: self.modalView)
 
-    let availableHeight = self.view.bounds.height - self.keyboardHeight - self.view.safeAreaInsets.top
+    let availableHeight = self.availableBottom - self.view.safeAreaInsets.top
     var requiredHeight = fieldRect.height + BezierModalVerticalLayout.focusPadding * 2
     if let actionRect {
       requiredHeight = max(fieldRect.maxY, actionRect.maxY) - min(fieldRect.minY, actionRect.minY)
