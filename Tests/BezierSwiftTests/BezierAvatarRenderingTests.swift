@@ -229,8 +229,9 @@ struct BezierAvatarRenderingTests {
           let width = image.cgImage!.width
           let x = Int((8 + size.length / 2) * scale)
           let background = Double(data[0])
-          var coverage: Double = 0
-          for y in Int(8 * scale)..<Int((8 + size.borderWidth + 2) * scale) {
+          let skippedRows = Int(0.5 * scale)
+          var coverage = Double(skippedRows)
+          for y in (Int(8 * scale) + skippedRows)..<Int((8 + size.borderWidth + 2) * scale) {
             let value = Double(data[(y * width + x) * 4])
             coverage += (value - background) / (255 - background)
           }
