@@ -32,6 +32,8 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
   // MARK: - Subviews
 
   private let dimView = UIView()
+  private var centerYConstraint: NSLayoutConstraint?
+  private var keyboardHeight: CGFloat = 0
 
   // MARK: - Init
 
@@ -66,6 +68,17 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
   public override func viewDidLoad() {
     super.viewDidLoad()
     self.setUp()
+    self.observeKeyboard()
+  }
+
+  public override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    self.syncKeyboardHeightFromLayoutGuide()
+  }
+
+  public override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    self.applyCenterYOffset(self.makeCenterYOffset())
   }
 
   public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -87,7 +100,7 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
     self.dimView.addSubview(self.modalView)
 
     let centerYConstraint = self.modalView.centerYAnchor.constraint(equalTo: self.view.centerYAnchor)
-    centerYConstraint.priority = .defaultHigh
+    self.centerYConstraint = centerYConstraint
 
     let widthExpansionConstraint = self.modalView.widthAnchor.constraint(
       equalToConstant: BezierModalPresentationConstant.expandedWidth
@@ -110,9 +123,12 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
         lessThanOrEqualTo: self.view.trailingAnchor,
         constant: -BezierModalPresentationConstant.horizontalMargin
       ),
-      self.modalView.topAnchor.constraint(greaterThanOrEqualTo: self.view.safeAreaLayoutGuide.topAnchor),
-      self.modalView.bottomAnchor.constraint(lessThanOrEqualTo: self.view.safeAreaLayoutGuide.bottomAnchor),
     ])
+
+    let tapGesture = UITapGestureRecognizer(target: self, action: #selector(self.handleDimTap))
+    tapGesture.cancelsTouchesInView = false
+    tapGesture.delegate = self
+    self.dimView.addGestureRecognizer(tapGesture)
 
     self.refreshAppearance()
   }
@@ -121,5 +137,141 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
 
   private func refreshAppearance() {
     self.dimView.backgroundColor = BezierModalPresentationConstant.dimToken.palette(self)
+  }
+}
+
+// MARK: - Keyboard
+
+extension BezierModalViewController {
+  private func observeKeyboard() {
+    let center = NotificationCenter.default
+    center.addObserver(
+      self, selector: #selector(self.keyboardWillChangeFrame(_:)),
+      name: UIResponder.keyboardWillChangeFrameNotification, object: nil
+    )
+    center.addObserver(
+      self, selector: #selector(self.focusDidChange),
+      name: UITextField.textDidBeginEditingNotification, object: nil
+    )
+    center.addObserver(
+      self, selector: #selector(self.focusDidChange),
+      name: UITextView.textDidBeginEditingNotification, object: nil
+    )
+    center.addObserver(
+      self, selector: #selector(self.focusDidChange),
+      name: UITextView.textDidChangeNotification, object: nil
+    )
+  }
+
+  @objc private func handleDimTap() {
+    self.view.window?.endEditing(true)
+  }
+
+  @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+    guard let endFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+    let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0.25
+    let curve = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? 7
+
+    self.keyboardHeight = self.dockedKeyboardHeight(for: endFrame)
+    self.relayoutAnimated(duration: duration, options: UIView.AnimationOptions(rawValue: curve << 16))
+  }
+
+  @objc private func focusDidChange() {
+    guard self.isViewLoaded, self.view.window != nil else { return }
+    self.relayoutAnimated(duration: 0.25, options: .curveEaseInOut)
+  }
+
+  private func relayoutAnimated(duration: TimeInterval, options: UIView.AnimationOptions) {
+    guard self.isViewLoaded else { return }
+    self.view.layoutIfNeeded()
+    let offset = self.makeCenterYOffset()
+    guard self.view.window != nil else {
+      self.applyCenterYOffset(offset)
+      return
+    }
+    UIView.animate(withDuration: duration, delay: 0, options: options) {
+      self.applyCenterYOffset(offset)
+      self.view.layoutIfNeeded()
+    }
+  }
+
+  private func dockedKeyboardHeight(for screenFrame: CGRect) -> CGFloat {
+    guard let screenSpace = self.view.window?.screen.coordinateSpace else { return 0 }
+    let frame = self.view.convert(screenFrame, from: screenSpace)
+    guard frame.maxY >= self.view.bounds.maxY - 1 else { return 0 }
+    let intersection = self.view.bounds.intersection(frame)
+    return intersection.isNull ? 0 : intersection.height
+  }
+
+  private func syncKeyboardHeightFromLayoutGuide() {
+    self.view.layoutIfNeeded()
+    let guideFrame = self.view.keyboardLayoutGuide.layoutFrame
+    let overlap = self.view.bounds.maxY - guideFrame.minY
+    let height = overlap > self.view.safeAreaInsets.bottom + 1 ? overlap : 0
+    guard height != self.keyboardHeight else { return }
+    self.keyboardHeight = height
+    self.relayoutAnimated(duration: 0.25, options: .curveEaseInOut)
+  }
+
+  private func applyCenterYOffset(_ offset: CGFloat) {
+    guard let constraint = self.centerYConstraint, abs(constraint.constant - offset) > 0.01 else { return }
+    constraint.constant = offset
+  }
+
+  private var availableBottom: CGFloat {
+    let bottomInset = self.keyboardHeight > 0 ? self.keyboardHeight : self.view.safeAreaInsets.bottom
+    return self.view.bounds.height - bottomInset
+  }
+
+  private func makeCenterYOffset() -> CGFloat {
+    let bounds = self.view.bounds
+    let safeTop = self.view.safeAreaInsets.top
+    let availableBottom = self.availableBottom
+    let preferredCenterY = self.keyboardHeight > 0 ? (safeTop + availableBottom) / 2 : bounds.midY
+
+    let modalHeight = self.modalView.bounds.height
+    let actionRect = (self.modalView as? BezierModalActionAreaProviding)?.actionAreaRect
+    let originY = BezierModalVerticalLayout.originY(
+      modalHeight: modalHeight,
+      preferredCenterY: preferredCenterY,
+      availableTop: safeTop,
+      availableBottom: availableBottom,
+      focusRect: self.focusRect(actionRect: actionRect),
+      actionRect: actionRect
+    )
+    return originY + modalHeight / 2 - bounds.midY
+  }
+
+  private func focusRect(actionRect: CGRect?) -> CGRect? {
+    guard let responder = self.modalView.firstResponderDescendant() else { return nil }
+    let fieldRect = responder.convert(responder.bounds, to: self.modalView)
+
+    let availableHeight = self.availableBottom - self.view.safeAreaInsets.top
+    var requiredHeight = fieldRect.height + BezierModalVerticalLayout.focusPadding * 2
+    if let actionRect {
+      requiredHeight = max(fieldRect.maxY, actionRect.maxY) - min(fieldRect.minY, actionRect.minY)
+    }
+    guard requiredHeight > availableHeight,
+          let textInput = responder as? UITextInput,
+          let range = textInput.selectedTextRange
+    else { return fieldRect }
+    return responder.convert(textInput.caretRect(for: range.end), to: self.modalView)
+  }
+}
+
+extension BezierModalViewController: UIGestureRecognizerDelegate {
+  public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    guard let touchedView = touch.view else { return true }
+    return !touchedView.isDescendant(of: self.modalView)
+  }
+}
+
+extension UIView {
+  fileprivate func firstResponderDescendant() -> UIView? {
+    if self.isFirstResponder { return self }
+    for subview in self.subviews {
+      if let found = subview.firstResponderDescendant() { return found }
+    }
+    return nil
   }
 }
