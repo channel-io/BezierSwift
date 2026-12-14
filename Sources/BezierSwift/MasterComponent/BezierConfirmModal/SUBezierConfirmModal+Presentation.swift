@@ -120,7 +120,8 @@ struct SUBezierConfirmModalPresenter<CustomContent: View>: UIViewControllerRepre
     if self.isPresented {
       if let hostingController = coordinator.hostingController, let customContent = self.customContent {
         hostingController.rootView = BezierModalEnvironmentContent(
-          content: customContent(), environment: coordinator.environment
+          content: customContent(), environment: coordinator.environment,
+          heightAction: self.heightAction(coordinator: coordinator)
         )
       }
       if let modalView = coordinator.modalView {
@@ -136,6 +137,12 @@ struct SUBezierConfirmModalPresenter<CustomContent: View>: UIViewControllerRepre
     } else if let modalController = coordinator.modalController, !coordinator.isDismissing {
       coordinator.isDismissing = true
       modalController.dismiss(animated: true, completion: coordinator.takeDismissalCompletion())
+    }
+  }
+
+  private func heightAction(coordinator: Coordinator) -> BezierModalHeightAction {
+    BezierModalHeightAction { [weak coordinator] height, animated in
+      coordinator?.modalController?.setModalHeight(height, animated: animated)
     }
   }
 
@@ -163,10 +170,12 @@ struct SUBezierConfirmModalPresenter<CustomContent: View>: UIViewControllerRepre
     var customContentView: UIView?
     if let customContent = self.customContent {
       let hostingController = UIHostingController(rootView: BezierModalEnvironmentContent(
-        content: customContent(), environment: coordinator.environment
+        content: customContent(), environment: coordinator.environment,
+        heightAction: self.heightAction(coordinator: coordinator)
       ))
       hostingController.view.backgroundColor = .clear
       hostingController.sizingOptions = .intrinsicContentSize
+      hostingController.ignoreSafeAreaInsets()
       coordinator.hostingController = hostingController
       customContentView = hostingController.view
     }

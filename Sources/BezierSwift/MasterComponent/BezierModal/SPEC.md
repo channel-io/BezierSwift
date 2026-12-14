@@ -100,6 +100,8 @@ Border 없음. 텍스트/아이콘 컬러 없음 (콘텐츠는 슬롯 주입).
 | Corner radius | `BezierCornerRadius.round32` (`Sources/BezierSwift/Foundation/Boxing/BezierCornerRadius.swift`) |
 
 > **협의 사항 (MOB-6343)**: "Modal을 컨테이너 개념으로 만들고 ConfirmModal이 Modal을 상속하거나 그 안에 컨텐츠를 채우거나 하자" — 구현체의 높이는 Figma master의 고정 220pt가 아니라 주입된 콘텐츠 크기를 따른다(hug). ConfirmModal(별도 spec)이 이 컨테이너를 재사용한다.
+>
+> **높이 고정**: hug 높이는 `BezierModalViewController` 표시가 끝난 시점에 확정한다(최대 safe area 높이). 이후 콘텐츠 변화는 카드 크기를 바꾸지 않는다. 바꿀 때는 `setModalHeight(_:)`(SwiftUI는 `@Environment(\.setBezierModalHeight)`)에 카드 전체 높이를 넘긴다. 화면이 작아지면 safe area 높이까지만 줄고, 돌아오면 원래 높이를 쓴다.
 
 ---
 

@@ -62,7 +62,8 @@ struct SUBezierModalPresenter<ModalContent: View>: UIViewControllerRepresentable
     if self.isPresented {
       if let hostingController = coordinator.hostingController {
         hostingController.rootView = BezierModalEnvironmentContent(
-          content: self.modalContent(), environment: coordinator.environment
+          content: self.modalContent(), environment: coordinator.environment,
+          heightAction: self.heightAction(coordinator: coordinator)
         )
       } else if coordinator.modalController == nil, !coordinator.isDismissing {
         self.present(from: anchor, coordinator: coordinator)
@@ -77,6 +78,12 @@ struct SUBezierModalPresenter<ModalContent: View>: UIViewControllerRepresentable
         coordinator.onDismiss?()
         coordinator.updatePresentation?()
       }
+    }
+  }
+
+  private func heightAction(coordinator: Coordinator) -> BezierModalHeightAction {
+    BezierModalHeightAction { [weak coordinator] height, animated in
+      coordinator?.modalController?.setModalHeight(height, animated: animated)
     }
   }
 
@@ -96,10 +103,12 @@ struct SUBezierModalPresenter<ModalContent: View>: UIViewControllerRepresentable
     guard anchor.view.window != nil else { return }
 
     let hostingController = UIHostingController(rootView: BezierModalEnvironmentContent(
-      content: self.modalContent(), environment: coordinator.environment
+      content: self.modalContent(), environment: coordinator.environment,
+      heightAction: self.heightAction(coordinator: coordinator)
     ))
     hostingController.view.backgroundColor = .clear
     hostingController.sizingOptions = .intrinsicContentSize
+    hostingController.ignoreSafeAreaInsets()
 
     let modalController = BezierModalViewController(contentView: hostingController.view)
     modalController.addChild(hostingController)
@@ -121,11 +130,45 @@ final class BezierModalAnchorViewController: UIViewController {
   }
 }
 
+/// 표시 중인 모달의 카드 높이를 다시 정하는 동작. `bezierModal`·`bezierConfirmModal` 콘텐츠 안에서 `@Environment(\.setBezierModalHeight)`로 읽어 함수처럼 호출한다.
+public struct BezierModalHeightAction {
+  var setHeight: (CGFloat, Bool) -> Void = { _, _ in }
+
+  /// 모달 카드 높이를 `height`로 다시 정한다. 값은 카드 전체 높이다. safe area 높이를 넘지 않고, 0 이하 값은 무시한다. 모달 밖에서 호출하면 아무 일도 하지 않는다.
+  public func callAsFunction(_ height: CGFloat, animated: Bool = true) {
+    self.setHeight(height, animated)
+  }
+}
+
+private struct BezierModalHeightActionKey: EnvironmentKey {
+  static let defaultValue = BezierModalHeightAction()
+}
+
+extension EnvironmentValues {
+  /// 이 뷰가 담긴 모달의 카드 높이를 다시 정하는 동작. 카드는 콘텐츠에 따라 스스로 바뀌지 않는다.
+  public internal(set) var setBezierModalHeight: BezierModalHeightAction {
+    get { self[BezierModalHeightActionKey.self] }
+    set { self[BezierModalHeightActionKey.self] = newValue }
+  }
+}
+
 struct BezierModalEnvironmentContent<Content: View>: View {
   let content: Content
   let environment: EnvironmentValues
+  var heightAction = BezierModalHeightAction()
 
   var body: some View {
-    self.content.environment(\.self, self.environment)
+    self.content
+      .environment(\.setBezierModalHeight, self.heightAction)
+      .environment(\.self, self.environment)
+      .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+  }
+}
+
+extension UIHostingController {
+  func ignoreSafeAreaInsets() {
+    if #available(iOS 16.4, *) {
+      self.safeAreaRegions = []
+    }
   }
 }
