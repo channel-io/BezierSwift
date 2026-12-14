@@ -17,7 +17,7 @@ enum BezierModalPresentationConstant {
 
 /// `BezierModal` 카드를 화면 중앙에 dim 배경과 함께 띄우는 프레젠테이션 컨트롤러. `present(_:animated:)`로 표시한다.
 ///
-/// 카드 높이는 표시가 끝난 시점의 콘텐츠 높이(최대 safe area 높이)로 고정된다. 이후 콘텐츠가 바뀌어도 카드는 커지거나 작아지지 않는다. 높이를 바꿔야 하면 `setModalHeight(_:animated:)`를 호출하고, 늘어날 수 있는 콘텐츠는 스크롤뷰에 담는다. 화면이 작아지면 safe area 높이까지 줄고, 화면이 돌아오면 원래 높이를 다시 쓴다.
+/// 카드 높이는 콘텐츠 높이를 따라 늘고 줄며, safe area 높이를 넘지 않는다. 스크롤뷰의 스크롤 영역(`contentSize`)은 콘텐츠 높이에 들어가지 않으므로, 스크롤뷰를 담을 때는 스크롤뷰의 높이를 직접 정한다.
 public final class BezierModalViewController: UIViewController, BezierComponentable {
   // MARK: - BezierComponentable
 
@@ -33,11 +33,9 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
 
   // MARK: - Subviews
 
-  private let dimView = UIView()
+  private let dimView = BezierModalDimView()
   private var centerYConstraint: NSLayoutConstraint?
   private var keyboardHeight: CGFloat = 0
-  private var heightLockConstraint: NSLayoutConstraint?
-  private var requestedHeight: CGFloat?
 
   // MARK: - Init
 
@@ -77,7 +75,6 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
 
   public override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
-    self.lockHeight()
     self.syncKeyboardHeightFromLayoutGuide()
   }
 
@@ -100,6 +97,11 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
 
     self.dimView.translatesAutoresizingMaskIntoConstraints = false
     self.modalView.translatesAutoresizingMaskIntoConstraints = false
+
+    self.dimView.onLayout = { [weak self] in
+      guard let self else { return }
+      self.applyCenterYOffset(self.makeCenterYOffset())
+    }
 
     self.view.addSubview(self.dimView)
     self.dimView.addSubview(self.modalView)
@@ -147,42 +149,6 @@ public final class BezierModalViewController: UIViewController, BezierComponenta
 
   private func refreshAppearance() {
     self.dimView.backgroundColor = BezierModalPresentationConstant.dimToken.palette(self)
-  }
-}
-
-// MARK: - Height Lock
-
-extension BezierModalViewController {
-  /// 모달 카드 높이를 `height`로 다시 정한다. 카드는 콘텐츠에 따라 스스로 바뀌지 않으므로, 콘텐츠를 더 보여주거나 남는 여백을 없앨 때 호출한다.
-  ///
-  /// 값은 카드 전체 높이다. 카드는 safe area 높이를 넘지 않는다. 표시가 끝나기 전에 호출하면 표시 직후에 반영한다. 0 이하이거나 유한하지 않은 값은 무시한다.
-  public func setModalHeight(_ height: CGFloat, animated: Bool = true) {
-    guard height > 0, height.isFinite else { return }
-    self.requestedHeight = height
-    guard let constraint = self.heightLockConstraint else { return }
-    let changes = {
-      constraint.constant = height
-      self.view.layoutIfNeeded()
-      self.applyCenterYOffset(self.makeCenterYOffset())
-      self.view.layoutIfNeeded()
-    }
-    guard animated, self.view.window != nil else {
-      changes()
-      return
-    }
-    UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseInOut, animations: changes)
-  }
-
-  private func lockHeight() {
-    guard self.heightLockConstraint == nil else { return }
-    self.view.layoutIfNeeded()
-    guard self.modalView.bounds.height > 0 else { return }
-    let constraint = self.modalView.heightAnchor.constraint(
-      equalToConstant: self.requestedHeight ?? self.modalView.bounds.height
-    )
-    constraint.priority = UILayoutPriority(999)
-    constraint.isActive = true
-    self.heightLockConstraint = constraint
   }
 }
 
@@ -302,6 +268,16 @@ extension BezierModalViewController {
           let range = textInput.selectedTextRange
     else { return fieldRect }
     return responder.convert(textInput.caretRect(for: range.end), to: self.modalView)
+  }
+}
+
+// 카드 높이만 바뀌면 컨트롤러의 view는 다시 배치되지 않아 viewDidLayoutSubviews가 불리지 않는다
+private final class BezierModalDimView: UIView {
+  var onLayout: (() -> Void)?
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    self.onLayout?()
   }
 }
 
