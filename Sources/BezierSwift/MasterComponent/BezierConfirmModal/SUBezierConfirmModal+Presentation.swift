@@ -167,6 +167,7 @@ struct SUBezierConfirmModalPresenter<CustomContent: View>: UIViewControllerRepre
       ))
       hostingController.view.backgroundColor = .clear
       hostingController.sizingOptions = .intrinsicContentSize
+      hostingController.ignoreSafeAreaInsets()
       coordinator.hostingController = hostingController
       customContentView = hostingController.view
     }
