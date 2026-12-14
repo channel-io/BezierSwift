@@ -76,36 +76,42 @@ public enum BezierButtonSize: String, CaseIterable {
 
   // MARK: - Typography
 
-  var typographyToken: BTSemanticToken? {
+  var typographyToken: BezierButtonLabelTypography {
     switch self {
-    case .xsmall: return .labelSmall
-    case .small:  return .labelMedium
-    case .medium: return .labelLarge
-    case .large, .xlarge: return nil
+    case .xsmall: return .init(.labelSmall)
+    case .small:  return .init(.labelMedium)
+    case .medium: return .init(.labelLarge)
+    case .large, .xlarge:
+      return .init(fontSize: 16, lineHeight: 24, fontWeight: .medium)
     }
   }
 
   /// 라벨 폰트 크기.
-  public var fontSize: CGFloat {
-    self.typographyToken?.fontSize ?? BTGlobalToken.FontSize.size16
-  }
+  public var fontSize: CGFloat { self.typographyToken.fontSize }
 
   /// 라벨 행높이.
-  public var lineHeight: CGFloat {
-    self.typographyToken?.lineHeight ?? BTGlobalToken.LineHeight.height24
-  }
+  public var lineHeight: CGFloat { self.typographyToken.lineHeight }
 
   /// 라벨 폰트 weight.
-  public var fontWeight: UIFont.Weight {
-    switch self {
-    case .xsmall, .small, .medium: return .bold
-    case .large, .xlarge: return .medium
-    }
-  }
+  public var fontWeight: UIFont.Weight { self.typographyToken.fontWeight }
 
   /// 라벨 UIFont. SwiftUI에서는 `Font(uiFont)`로 사용한다.
-  public var uiFont: UIFont {
-    self.typographyToken?.uiFont ?? .systemFont(ofSize: self.fontSize, weight: self.fontWeight)
+  public var uiFont: UIFont { self.typographyToken.uiFont }
+}
+
+struct BezierButtonLabelTypography {
+  let fontSize: CGFloat
+  let lineHeight: CGFloat
+  let fontWeight: UIFont.Weight
+
+  var uiFont: UIFont {
+    BezierFontFamily.standard.uiFont(size: self.fontSize, weight: self.fontWeight)
+  }
+}
+
+extension BezierButtonLabelTypography {
+  init(_ token: BTSemanticToken) {
+    self.init(fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.resolvedWeight.uiKitWeight)
   }
 }
 
@@ -138,7 +144,7 @@ extension BezierButtonVariant {
   func backgroundToken(_ semantic: BezierButtonSemantic) -> BCSemanticToken? {
     switch (self, semantic) {
     case (.filled, .primary):     return .fillNeutralHeaviest
-    case (.filled, .secondary):   return .fillNeutral
+    case (.filled, .secondary):   return .fillNeutralDefault
     case (.filled, .destructive): return .fillAccentRedHeavier
     case (.outlined, _),
          (.ghost, _):
@@ -152,7 +158,7 @@ extension BezierButtonVariant {
 
   func borderToken(_ semantic: BezierButtonSemantic) -> BCSemanticToken? {
     switch self {
-    case .outlined: return .borderNeutral
+    case .outlined: return .borderNeutralDefault
     case .filled, .ghost: return nil
     }
   }
@@ -164,7 +170,7 @@ extension BezierButtonVariant {
   func foregroundToken(_ semantic: BezierButtonSemantic) -> BCSemanticToken {
     switch (self, semantic) {
     case (.filled, .primary):     return .textInverse
-    case (.filled, .secondary):   return .textNeutral
+    case (.filled, .secondary):   return .textNeutralDefault
     case (.filled, .destructive): return .textAbsoluteWhite
 
     case (.outlined, .primary):     return .textNeutralHeaviest

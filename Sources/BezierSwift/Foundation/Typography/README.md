@@ -9,7 +9,7 @@ Bezier Typography V3는 크로스 플랫폼 공통 명세 기반의 시멘틱 �
 ### 2-tier 위계
 
 - **Global Token** (`BTGlobalToken`) — internal
-  - FontSize, LineHeight, LetterSpacing, FontFamily 원시 값
+  - FontSize, LineHeight, LetterSpacing 원시 값
   - 외부 노출 없음, Semantic Token 내부에서만 참조
 - **Semantic Token** (`BTSemanticToken`) — public
   - Global Token을 조합한 22개 시멘틱 토큰
@@ -25,7 +25,7 @@ Bezier Typography V3는 크로스 플랫폼 공통 명세 기반의 시멘틱 �
 | **Caption** | `captionMedium`, `captionSmall` | 타임스탬프, 헬퍼 텍스트 | 기본 400, bold 700 |
 | **Code** | `codeMedium`, `codeSmall` | 코드 블록, 인라인 코드 | 400 고정, monospace |
 
-### Weight 정책
+### 기본 시스템 폰트의 굵기
 
 iOS는 **400(Regular) / 700(Bold) 이진 체계**를 사용합니다.
 
@@ -41,24 +41,53 @@ iOS는 **400(Regular) / 700(Bold) 이진 체계**를 사용합니다.
 
 ## 사용 가이드
 
+### 앱에서 폰트 설정
+
+앱 초기화 시점에 메인 액터에서 일반·코드 폰트 설정을 한 번 전달합니다. 첫 BezierSwift 화면을 만들거나 타이포그래피를 조회하기 전에 호출하면, 처음 렌더링할 때부터 설정한 폰트를 사용합니다.
+
+```swift
+let typography = BezierTypographyConfiguration(
+  standard: brandFont.fontDescriptor,
+  monospace: brandCodeFont.fontDescriptor
+)
+BezierSwift.configureTypography(typography)
+
+let bodyFont = BTSemanticToken.textMedium().uiFont
+let codeFont = BTSemanticToken.codeSmall.uiFont
+```
+
+BezierSwift는 등록한 디스크립터로 서체와 굵기를 해석하고 각 토큰의 크기를 적용합니다. 여러 굵기의 토큰이 같은 디스크립터를 사용하면 모두 등록한 굵기로 표시됩니다. 일반 폰트와 코드 폰트는 각각 `nil`을 지정해 기본 시스템 폰트를 사용할 수 있습니다.
+
+### 실행 중 폰트 변경
+
+`configureTypography(_:)`를 다시 호출하면 두 설정이 함께 교체되고 다음 폰트 조회나 스타일 생성부터 적용됩니다. 코드 폰트만 기본값으로 되돌리려면 현재 일반 폰트 설정을 다시 전달합니다.
+
+```swift
+BezierSwift.configureTypography(.init(standard: typography.standard))
+```
+
+두 폰트를 모두 기본값으로 복원하려면 `BezierSwift.configureTypography(.init())`을 호출합니다.
+
+이미 가져온 `Font`, `UIFont`, `NSAttributedString`과 화면에 적용된 스타일은 생성 당시 설정을 유지합니다. 표시 중인 화면의 갱신은 사용처가 담당합니다. 앱에서 SwiftUI 스타일을 다시 구성하거나 UIKit 뷰에 새 폰트나 속성 문자열을 적용합니다. BezierExamples의 `Typography` 화면에서 두 방식을 확인할 수 있습니다.
+
 ### SwiftUI — 텍스트 스타일 적용
 
 ```swift
 // 기본
 Text("메시지 본문")
-  .applyBezierFontStyle(.textMedium(), semanticColorToken: .textNeutral)
+  .applyBezierFontStyle(.textMedium(), semanticColorToken: .textNeutralDefault)
 
 // Bold 강조
 Text("중요한 텍스트")
-  .applyBezierFontStyle(.textMedium(weight: .bold), semanticColorToken: .textNeutral)
+  .applyBezierFontStyle(.textMedium(weight: .bold), semanticColorToken: .textNeutralDefault)
 
 // 섹션 제목
 Text("설정")
-  .applyBezierFontStyle(.headingSmall, semanticColorToken: .textNeutral)
+  .applyBezierFontStyle(.headingSmall, semanticColorToken: .textNeutralDefault)
 
 // 버튼 라벨
 Text("전송")
-  .applyBezierFontStyle(.labelLarge, semanticColorToken: .textNeutral)
+  .applyBezierFontStyle(.labelLarge, semanticColorToken: .textNeutralDefault)
 
 // 타임스탬프
 Text("오후 3:42")
@@ -70,14 +99,14 @@ Text("오후 3:42")
 ```swift
 // 단일 스타일
 let attributed = BTSemanticToken.textMedium()
-  .attributedString(component, text: "안녕하세요", semanticColorToken: .textNeutral)
+  .attributedString(component, text: "안녕하세요", semanticColorToken: .textNeutralDefault)
 
 // 태그 폰트 (<b>, <u> 파싱)
 let tagged = BTSemanticToken.textMedium()
   .attributedString(
     component,
     text: "<b>홍길동</b>님이 초대했습니다",
-    semanticColorToken: .textNeutral,
+    semanticColorToken: .textNeutralDefault,
     hasTagProperty: true  // <b> → boldPair 자동 적용
   )
 ```
@@ -96,7 +125,7 @@ UITextView, UITextField 등에서 attribute를 직접 설정할 때:
 ```swift
 // 색상 포함
 let attrs = BTSemanticToken.textMedium()
-  .attributes(component, semanticColorToken: .textNeutral)
+  .attributes(component, semanticColorToken: .textNeutralDefault)
 textView.typingAttributes = attrs
 
 // 색상 없이 (사이즈 계산용)
@@ -118,9 +147,9 @@ let size = NSAttributedString(
 let attributed = "Hello <b>World</b>".applyBezierTagFont(
   component,
   normalToken: .textMedium(),
-  normalColor: .textNeutral,
+  normalColor: .textNeutralDefault,
   boldToken: .textMedium(weight: .bold),
-  boldColor: .textNeutral
+  boldColor: .textNeutralDefault
 )
 ```
 

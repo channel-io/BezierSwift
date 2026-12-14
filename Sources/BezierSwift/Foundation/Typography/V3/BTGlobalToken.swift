@@ -1,5 +1,4 @@
-import SwiftUI
-import UIKit
+import CoreGraphics
 
 /// Bezier Typography V3 Global Token
 /// 시멘틱 토큰이 참조하는 기초 값. iOS pt 단위.
@@ -35,28 +34,5 @@ enum BTGlobalToken {
     static let spacing0: CGFloat = 0
     static let spacing0_1: CGFloat = -0.1
     static let spacing0_4: CGFloat = -0.4
-  }
-
-  enum FontFamily: Equatable {
-    case system
-    case monospace
-
-    func font(size: CGFloat, weight: BTFontWeight) -> Font {
-      switch self {
-      case .system:
-        return .system(size: size, weight: weight.swiftUIWeight)
-      case .monospace:
-        return .system(size: size, weight: weight.swiftUIWeight, design: .monospaced)
-      }
-    }
-
-    func uiFont(size: CGFloat, weight: BTFontWeight) -> UIFont {
-      switch self {
-      case .system:
-        return .systemFont(ofSize: size, weight: weight.uiKitWeight)
-      case .monospace:
-        return .monospacedSystemFont(ofSize: size, weight: weight.uiKitWeight)
-      }
-    }
   }
 }

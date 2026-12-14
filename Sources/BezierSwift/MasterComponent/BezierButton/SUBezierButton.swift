@@ -110,8 +110,9 @@ public struct SUBezierButton: View, Themeable {
       }
 
       if let title = self.title, !title.isEmpty {
-        let uiFont = self.size.uiFont
-        let lineSpacing = max(0, self.size.lineHeight - uiFont.lineHeight)
+        let typography = self.size.typographyToken
+        let uiFont = typography.uiFont
+        let lineSpacing = max(0, typography.lineHeight - uiFont.lineHeight)
 
         Text(title)
           .font(Font(uiFont))

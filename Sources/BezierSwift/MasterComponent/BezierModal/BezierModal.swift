@@ -72,6 +72,12 @@ public final class BezierModal: UIView, BezierComponentable {
     let widthConstraint = self.widthAnchor.constraint(equalToConstant: BezierModalSpec.width)
     widthConstraint.priority = Self.widthConstraintPriority
 
+    let contentBottomConstraint = self.contentView.bottomAnchor.constraint(
+      equalTo: self.containerView.bottomAnchor,
+      constant: -contentInsets.bottom
+    )
+    contentBottomConstraint.priority = UILayoutPriority(998)
+
     NSLayoutConstraint.activate([
       widthConstraint,
       self.widthAnchor.constraint(lessThanOrEqualToConstant: BezierModalSpec.maxWidth),
@@ -83,10 +89,7 @@ public final class BezierModal: UIView, BezierComponentable {
         equalTo: self.containerView.topAnchor,
         constant: contentInsets.top
       ),
-      self.contentView.bottomAnchor.constraint(
-        equalTo: self.containerView.bottomAnchor,
-        constant: -contentInsets.bottom
-      ),
+      contentBottomConstraint,
       self.contentView.leftAnchor.constraint(
         equalTo: self.containerView.leftAnchor,
         constant: contentInsets.left

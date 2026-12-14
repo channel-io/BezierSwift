@@ -184,21 +184,24 @@ extension String {
       normalParagraphStyle.lineBreakStrategy = .hangulWordPriority
       blodParagraphStyle.lineBreakStrategy = .hangulWordPriority
     }
+
+    let normalUIFont = normalFont.uiFont
+    let boldUIFont = boldFont.uiFont
     
     let normalAttributes: [NSAttributedString.Key: Any] = [
       .foregroundColor: normalColor,
-      .font: normalFont.font,
+      .font: normalUIFont,
       .kern: normalFont.letterSpacing,
       .paragraphStyle: normalParagraphStyle,
-      .baselineOffset: (normalParagraphStyle.minimumLineHeight - normalFont.uiFont.lineHeight) / 4
+      .baselineOffset: (normalParagraphStyle.minimumLineHeight - normalUIFont.lineHeight) / 4
     ]
     
     let boldAttributes: [NSAttributedString.Key: Any] = [
       .foregroundColor: boldColor,
-      .font: boldFont.font,
+      .font: boldUIFont,
       .kern: boldFont.letterSpacing,
       .paragraphStyle: blodParagraphStyle,
-      .baselineOffset: (blodParagraphStyle.minimumLineHeight - boldFont.uiFont.lineHeight) / 4
+      .baselineOffset: (blodParagraphStyle.minimumLineHeight - boldUIFont.lineHeight) / 4
     ]
     
     let underlineAttributes: [NSAttributedString.Key: Any] = [

@@ -135,6 +135,8 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
 
     self.titleLabel.numberOfLines = 0
     self.descriptionLabel.numberOfLines = 0
+    self.titleLabel.setContentCompressionResistancePriority(UILayoutPriority(997), for: .vertical)
+    self.descriptionLabel.setContentCompressionResistancePriority(UILayoutPriority(996.5), for: .vertical)
 
     self.contentStackView.addArrangedSubview(self.titleLabel)
     self.contentStackView.addArrangedSubview(self.descriptionLabel)
@@ -148,14 +150,15 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
 
     self.rootStackView.addArrangedSubview(self.contentStackView)
     if let customContent {
-      self.rootStackView.addArrangedSubview(customContent)
+      let customContentContainer = self.makeClippingContainer(for: customContent)
+      self.rootStackView.addArrangedSubview(customContentContainer)
       self.rootStackView.setCustomSpacing(
         BezierConfirmModalSpec.contentBottomPadding,
         after: self.contentStackView
       )
       self.rootStackView.setCustomSpacing(
         BezierConfirmModalSpec.buttonsTopPadding,
-        after: customContent
+        after: customContentContainer
       )
     } else {
       self.rootStackView.setCustomSpacing(
@@ -180,6 +183,23 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
     ])
 
     self.refreshAppearance()
+  }
+
+  private func makeClippingContainer(for content: UIView) -> UIView {
+    let container = UIView()
+    container.clipsToBounds = true
+    content.translatesAutoresizingMaskIntoConstraints = false
+    container.addSubview(content)
+
+    let bottomConstraint = content.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+    bottomConstraint.priority = UILayoutPriority(996)
+    NSLayoutConstraint.activate([
+      content.topAnchor.constraint(equalTo: container.topAnchor),
+      content.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+      content.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+      bottomConstraint,
+    ])
+    return container
   }
 
   private func setUpButtons(
@@ -303,5 +323,12 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
       self.descriptionLabel.isHidden = true
       self.descriptionLabel.attributedText = nil
     }
+  }
+}
+
+extension BezierConfirmModal: BezierModalActionAreaProviding {
+  var actionAreaRect: CGRect? {
+    let buttonsRect = self.convert(self.buttonStackView.bounds, from: self.buttonStackView)
+    return CGRect(x: 0, y: buttonsRect.minY, width: self.bounds.width, height: self.bounds.maxY - buttonsRect.minY)
   }
 }

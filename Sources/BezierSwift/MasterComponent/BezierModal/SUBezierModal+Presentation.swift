@@ -100,6 +100,7 @@ struct SUBezierModalPresenter<ModalContent: View>: UIViewControllerRepresentable
     ))
     hostingController.view.backgroundColor = .clear
     hostingController.sizingOptions = .intrinsicContentSize
+    hostingController.ignoreSafeAreaInsets()
 
     let modalController = BezierModalViewController(contentView: hostingController.view)
     modalController.addChild(hostingController)
@@ -126,6 +127,16 @@ struct BezierModalEnvironmentContent<Content: View>: View {
   let environment: EnvironmentValues
 
   var body: some View {
-    self.content.environment(\.self, self.environment)
+    self.content
+      .environment(\.self, self.environment)
+      .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+  }
+}
+
+extension UIHostingController {
+  func ignoreSafeAreaInsets() {
+    if #available(iOS 16.4, *) {
+      self.safeAreaRegions = []
+    }
   }
 }

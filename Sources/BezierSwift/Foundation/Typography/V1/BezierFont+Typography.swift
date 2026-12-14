@@ -45,7 +45,7 @@ extension BezierFont {
   public func attributedString(
     _ component: BezierComponentable,
     text: String,
-    semanticColorToken: BCSemanticToken = .textNeutral,
+    semanticColorToken: BCSemanticToken = .textNeutralDefault,
     alignment: NSTextAlignment = .left,
     lineBreakMode: NSLineBreakMode = .byWordWrapping,
     hasTagProperty: Bool = false
@@ -94,7 +94,7 @@ extension View {
 
   public func applyBezierFontStyle(
     _ bezierFont: BezierFont,
-    _ semanticColor: SemanticColorProtocol = BCSemanticToken.textNeutral
+    _ semanticColor: SemanticColorProtocol = BCSemanticToken.textNeutralDefault
   ) -> some View {
     self.modifier(BezierFontStyle(bezierFont: bezierFont, semanticColor: semanticColor))
   }
@@ -103,14 +103,21 @@ extension View {
 private struct BezierFontStyle: ViewModifier, Themeable {
   @Environment(\.colorScheme) var colorScheme
 
-  let bezierFont: BezierFont
   let semanticColor: SemanticColorProtocol
+  private let font: Font
+  private let lineSpacing: CGFloat
+
+  init(bezierFont: BezierFont, semanticColor: SemanticColorProtocol) {
+    self.semanticColor = semanticColor
+    self.font = bezierFont.font
+    self.lineSpacing = bezierFont.lineSpacing
+  }
 
   func body(content: Content) -> some View {
     content
-      .font(bezierFont.font)
-      .lineSpacing(bezierFont.lineSpacing)
-      .padding(.vertical, bezierFont.verticalPadding)
+      .font(self.font)
+      .lineSpacing(self.lineSpacing)
+      .padding(.vertical, self.lineSpacing / 2)
       .foregroundColor(self.palette(self.semanticColor))
   }
 }

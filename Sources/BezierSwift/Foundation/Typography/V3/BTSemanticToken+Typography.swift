@@ -24,7 +24,7 @@ extension View {
 
   public func applyBezierFontStyle(
     _ token: BTSemanticToken,
-    _ semanticColor: SemanticColorProtocol = BCSemanticToken.textNeutral
+    _ semanticColor: SemanticColorProtocol = BCSemanticToken.textNeutralDefault
   ) -> some View {
     self.modifier(BezierTypographyStyle(token: token, semanticColor: semanticColor))
   }
@@ -33,29 +33,24 @@ extension View {
 private struct BezierTypographyStyle: ViewModifier, Themeable {
   @Environment(\.colorScheme) var colorScheme
 
-  let token: BTSemanticToken
   let semanticColor: SemanticColorProtocol
-
-  private let resolvedFont: Font
-  private let resolvedLineSpacing: CGFloat
-  private let resolvedVerticalPadding: CGFloat
-  private let resolvedLetterSpacing: CGFloat
+  private let font: Font
+  private let lineSpacing: CGFloat
+  private let letterSpacing: CGFloat
 
   init(token: BTSemanticToken, semanticColor: SemanticColorProtocol) {
-    self.token = token
     self.semanticColor = semanticColor
-    self.resolvedFont = token.font
-    self.resolvedLineSpacing = token.lineSpacing
-    self.resolvedVerticalPadding = token.verticalPadding
-    self.resolvedLetterSpacing = token.letterSpacing
+    self.font = token.font
+    self.lineSpacing = token.lineSpacing
+    self.letterSpacing = token.letterSpacing
   }
 
   func body(content: Content) -> some View {
     content
-      .font(resolvedFont)
-      .lineSpacing(resolvedLineSpacing)
-      .padding(.vertical, resolvedVerticalPadding)
-      .tracking(resolvedLetterSpacing)
+      .font(self.font)
+      .lineSpacing(self.lineSpacing)
+      .padding(.vertical, self.lineSpacing / 2)
+      .tracking(self.letterSpacing)
       .foregroundColor(self.palette(self.semanticColor))
   }
 }
@@ -66,7 +61,7 @@ extension BTSemanticToken {
   public func attributedString(
     _ component: BezierComponentable,
     text: String,
-    semanticColorToken: BCSemanticToken = .textNeutral,
+    semanticColorToken: BCSemanticToken = .textNeutralDefault,
     alignment: NSTextAlignment = .left,
     lineBreakMode: NSLineBreakMode = .byWordWrapping,
     hasTagProperty: Bool = false
@@ -125,7 +120,7 @@ extension BTSemanticToken {
 
   public func attributes(
     _ component: BezierComponentable,
-    semanticColorToken: BCSemanticToken = .textNeutral,
+    semanticColorToken: BCSemanticToken = .textNeutralDefault,
     alignment: NSTextAlignment = .left,
     lineBreakMode: NSLineBreakMode = .byWordWrapping
   ) -> [NSAttributedString.Key: Any] {
@@ -146,7 +141,14 @@ extension BTSemanticToken {
     alignment: NSTextAlignment = .left,
     lineBreakMode: NSLineBreakMode = .byWordWrapping
   ) -> [NSAttributedString.Key: Any] {
-    let font = self.uiFont
+    self.sizeAttributes(font: self.uiFont, alignment: alignment, lineBreakMode: lineBreakMode)
+  }
+
+  func sizeAttributes(
+    font: UIFont,
+    alignment: NSTextAlignment = .left,
+    lineBreakMode: NSLineBreakMode = .byWordWrapping
+  ) -> [NSAttributedString.Key: Any] {
     let paragraphStyle = self.makeParagraphStyle(alignment: alignment, lineBreakMode: lineBreakMode)
     let baselineOffset = (paragraphStyle.minimumLineHeight - font.lineHeight) / 4
 

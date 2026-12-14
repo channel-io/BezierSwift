@@ -93,17 +93,11 @@ public extension BezierFont {
   }
   
   var font: Font {
-    switch self.fontType {
-    case .normal: return self.getNormalFont(size: self.fontSize)
-    case .bold: return self.getBoldFont(size: self.fontSize)
-    }
+    BezierFontFamily.standard.font(size: self.fontSize, weight: self.weight)
   }
   
   var uiFont: UIFont {
-    switch self.fontType {
-    case .normal: return self.getNormalUIFont(size: self.fontSize)
-    case .bold: return self.getBoldUIFont(size: self.fontSize)
-    }
+    BezierFontFamily.standard.uiFont(size: self.fontSize, weight: self.weight.uiKitWeight)
   }
 
   var lineHeight: CGFloat {
@@ -136,6 +130,9 @@ public extension BezierFont {
   }
   
   var lineSpacing: CGFloat {
+    if let font = BezierFontFamily.standard.customFont(size: self.fontSize) {
+      return max(0, self.lineHeight - font.lineHeight)
+    }
     switch self {
     case .normal11: return CGFloat(2.6)
     case .bold11: return CGFloat(2.6)
@@ -199,6 +196,10 @@ public extension BezierFont {
 }
 
 extension BezierFont {
+  var weight: BTFontWeight {
+    self.fontType == .bold ? .bold : .regular
+  }
+
   var getPairedBoldFont: BezierFont {
     switch self {
     case .normal11: return .bold11
@@ -214,21 +215,5 @@ extension BezierFont {
     case .normal30: return .bold30
     default: return self
     }
-  }
-  
-  func getNormalFont(size: CGFloat) -> Font {
-    return .system(size: size, weight: .regular)
-  }
-  
-  func getNormalUIFont(size: CGFloat) -> UIFont {
-    return .systemFont(ofSize: size, weight: .regular)
-  }
-  
-  func getBoldFont(size: CGFloat) -> Font {
-    return .system(size: size, weight: .bold)
-  }
-  
-  func getBoldUIFont(size: CGFloat) -> UIFont {
-    return .systemFont(ofSize: size, weight: .bold)
   }
 }

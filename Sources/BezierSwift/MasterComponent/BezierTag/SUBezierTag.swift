@@ -33,12 +33,13 @@ public struct SUBezierTag: View, Themeable {
   public var body: some View {
     HStack(spacing: 0) {
       if let label = self.label, !label.isEmpty {
-        // TYPO-MIGRATION: Figma raw 값을 직접 사용. 추후 BTSemanticToken으로 통합 예정 (BezierTagSpec.swift 참고).
+        let typography = self.size.typographyToken
+        let lineSpacing = self.size.lineSpacing
         Text(label)
-          .font(.system(size: self.size.fontSize, weight: self.size.fontWeight.swiftUIWeight))
-          .tracking(self.size.letterSpacing)
-          .lineSpacing(self.size.lineSpacing)
-          .padding(.vertical, self.size.verticalLineSpacing)
+          .font(typography.font)
+          .tracking(typography.letterSpacing)
+          .lineSpacing(lineSpacing)
+          .padding(.vertical, lineSpacing / 2)
           .foregroundColor(self.palette(self.variant.foregroundToken))
           .padding(.horizontal, self.size.textHorizontalPadding)
           .lineLimit(1)

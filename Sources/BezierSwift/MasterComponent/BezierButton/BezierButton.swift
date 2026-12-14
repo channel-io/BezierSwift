@@ -321,14 +321,15 @@ public final class BezierButton: UIControl, BezierComponentable {
     self.trailingImageView.tintColor = foregroundColor
 
     if let title = self.title, !title.isEmpty {
-      let font = self.size.uiFont
+      let typography = self.size.typographyToken
+      let font = typography.uiFont
       self.titleLabel.attributedText = title.applyBezierFont(
-        height: self.size.lineHeight,
+        height: typography.lineHeight,
         font: font,
         color: foregroundColor,
         letterSpacing: 0,
         alignment: .center,
-        baselineOffset: (self.size.lineHeight - font.lineHeight) / 2
+        baselineOffset: (typography.lineHeight - font.lineHeight) / 2
       )
       self.titleLabel.isHidden = false
     } else {

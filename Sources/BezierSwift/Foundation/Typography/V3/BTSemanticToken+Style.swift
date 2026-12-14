@@ -108,12 +108,12 @@ extension BTSemanticToken {
   }
 
   // MARK: - Font Family (internal)
-  var resolvedFontFamily: BTGlobalToken.FontFamily {
+  var resolvedFontFamily: BezierFontFamily {
     switch self {
     case .codeMedium, .codeSmall:
       return .monospace
     default:
-      return .system
+      return .standard
     }
   }
 
@@ -135,7 +135,7 @@ extension BTSemanticToken {
 
   // MARK: - Monospace 여부 (public)
   public var isMonospace: Bool {
-    self.resolvedFontFamily == .monospace
+    self.resolvedFontFamily === BezierFontFamily.monospace
   }
 
   // MARK: - SwiftUI Font
@@ -145,7 +145,7 @@ extension BTSemanticToken {
 
   // MARK: - UIKit UIFont
   public var uiFont: UIFont {
-    self.resolvedFontFamily.uiFont(size: self.fontSize, weight: self.resolvedWeight)
+    self.resolvedFontFamily.uiFont(size: self.fontSize, weight: self.resolvedWeight.uiKitWeight)
   }
 
   // MARK: - Line Spacing (for SwiftUI .lineSpacing modifier)

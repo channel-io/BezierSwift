@@ -47,38 +47,31 @@ public enum BezierTagSize: String, CaseIterable {
   // 엇갈리게 매핑된다(예: medium = size/large + line-height/medium). BTSemanticToken 의
   // 차원별 raw 값을 조합해 Figma SSOT 와 정합시킨다.
 
-  public var fontSize: CGFloat {
+  var typographyToken: BTSemanticToken {
     switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().fontSize
-    case .small:  return BTSemanticToken.textMedium().fontSize
-    case .medium: return BTSemanticToken.textLarge().fontSize
-    case .large:  return BTSemanticToken.textXLarge().fontSize
+    case .xsmall: return .textXSmall()
+    case .small:  return .textMedium()
+    case .medium: return .textLarge()
+    case .large:  return .textXLarge()
     }
   }
+
+  public var fontSize: CGFloat { self.typographyToken.fontSize }
 
   public var lineHeight: CGFloat {
     switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().lineHeight
-    case .small:  return BTSemanticToken.textMedium().lineHeight
     case .medium: return BTSemanticToken.textMedium().lineHeight
     case .large:  return BTSemanticToken.textLarge().lineHeight
+    default:      return self.typographyToken.lineHeight
     }
   }
 
-  public var letterSpacing: CGFloat {
-    switch self {
-    case .xsmall: return BTSemanticToken.textXSmall().letterSpacing
-    case .small:  return BTSemanticToken.textMedium().letterSpacing
-    case .medium: return BTSemanticToken.textLarge().letterSpacing
-    case .large:  return BTSemanticToken.textXLarge().letterSpacing
-    }
-  }
+  public var letterSpacing: CGFloat { self.typographyToken.letterSpacing }
 
-  public var fontWeight: BTFontWeight { .regular }
+  public var fontWeight: BTFontWeight { self.typographyToken.resolvedWeight }
 
   public var lineSpacing: CGFloat {
-    let font = UIFont.systemFont(ofSize: self.fontSize, weight: self.fontWeight.uiKitWeight)
-    return max(0, self.lineHeight - font.lineHeight)
+    max(0, self.lineHeight - self.typographyToken.uiFont.lineHeight)
   }
 
   public var verticalLineSpacing: CGFloat { self.lineSpacing / 2 }
@@ -131,5 +124,5 @@ extension BezierTagVariant {
   }
 
   // SPEC §4: 모든 variant에서 foreground는 동일한 `color/text/neutral`.
-  public var foregroundToken: BCSemanticToken { .textNeutral }
+  public var foregroundToken: BCSemanticToken { .textNeutralDefault }
 }

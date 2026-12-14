@@ -473,6 +473,7 @@ public enum BezierIcon: String, CaseIterable {
   case `search` = "icon-search"
   case `searchBold` = "icon-search-bold"
   case `searchGraph` = "icon-search-graph"
+  case `searchSparkle` = "icon-search-sparkle"
   case `security` = "icon-security"
   case `securityFilled` = "icon-security-filled"
   case `securityPerson` = "icon-security-person"

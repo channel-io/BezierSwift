@@ -228,6 +228,58 @@ struct ConfirmModalCatalog: View {
         return button
       }
       .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .primary)
+        button.title = "Present (키보드 + 긴 입력)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            let textView = UITextView()
+            textView.font = .systemFont(ofSize: 15)
+            textView.layer.borderColor = UIColor.separator.cgColor
+            textView.layer.borderWidth = 1
+            textView.layer.cornerRadius = 8
+            textView.translatesAutoresizingMaskIntoConstraints = false
+            textView.heightAnchor.constraint(equalToConstant: 360).isActive = true
+            let modalController = BezierModalViewController.confirm(
+              title: "의견을 남겨 주세요",
+              description: "입력 영역과 하단 버튼이 키보드에 가려지지 않아요.",
+              customContent: textView,
+              buttonLayout: .vertical(altAction: nil),
+              confirmAction: BezierConfirmModalAction(title: "보내기"),
+              cancelAction: BezierConfirmModalAction(title: "취소")
+            )
+            presenter.present(modalController, animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
+
+      UIKitWrap {
+        let button = BezierButton(size: .medium, variant: .filled, semantic: .secondary)
+        button.title = "Present (키보드 + 짧은 입력)"
+        button.addAction(
+          UIAction { [weak button] _ in
+            guard let presenter = button?.topPresentingViewController else { return }
+            let textField = UITextField()
+            textField.borderStyle = .roundedRect
+            textField.placeholder = "이름"
+            let modalController = BezierModalViewController.confirm(
+              title: "이름을 입력해 주세요",
+              customContent: textField,
+              confirmAction: BezierConfirmModalAction(title: "확인"),
+              cancelAction: BezierConfirmModalAction(title: "취소")
+            )
+            presenter.present(modalController, animated: true)
+          },
+          for: .touchUpInside
+        )
+        return button
+      }
+      .fixedSize()
     }
     .frame(maxWidth: .infinity)
     .padding(.vertical, 24)

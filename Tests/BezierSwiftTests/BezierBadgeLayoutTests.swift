@@ -12,6 +12,11 @@ import UIKit
 @Suite("BezierBadge Layout - Compression Resistance", .serialized)
 @MainActor
 struct BezierBadgeLayoutTests {
+  @Test func largeTypographyKeepsSpecifiedFontSizeAndLineHeight() {
+    #expect(BezierBadgeSize.large.fontSize == 16)
+    #expect(BezierBadgeSize.large.lineHeight == 20)
+  }
+
   /// 좁은 .fill 스택에서, 압축 저항이 낮은 형제(UILabel, .defaultLow)가 먼저 압축되고
   /// .required 로 설정한 BezierBadge 는 자연폭을 사수해야 한다.
   @Test("좁은 .fill 스택에서 xsmall 배지가 자연폭 미만으로 압축되지 않는다")
