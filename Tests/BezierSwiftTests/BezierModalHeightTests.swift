@@ -155,7 +155,7 @@ struct BezierModalHeightTests {
     #expect(isInside(modal.confirmButton, modal))
   }
 
-  @Test("ConfirmModal 설명이 화면보다 길어도 버튼은 카드 안에 남는다")
+  @Test("ConfirmModal 설명이 화면보다 길어도 제목은 눌리지 않고 버튼은 카드 안에 남는다")
   func keepsButtonsWhenDescriptionGrows() {
     let modal = BezierConfirmModal(
       title: "제목", description: "설명",
@@ -163,11 +163,13 @@ struct BezierModalHeightTests {
     )
     let controller = BezierModalViewController(modalView: modal)
     let window = present(controller)
+    let titleHeight = labelHeights(in: modal).first
 
     modal.descriptionText = Array(repeating: "긴 설명", count: 80).joined(separator: "<br>")
     layout(window)
 
     #expect(modal.bounds.height == controller.view.safeAreaLayoutGuide.layoutFrame.height)
+    #expect(labelHeights(in: modal).first == titleHeight)
     #expect(isInside(modal.confirmButton, modal))
   }
 

@@ -136,7 +136,7 @@ public final class BezierConfirmModal: UIView, BezierComponentable {
     self.titleLabel.numberOfLines = 0
     self.descriptionLabel.numberOfLines = 0
     self.titleLabel.setContentCompressionResistancePriority(UILayoutPriority(997), for: .vertical)
-    self.descriptionLabel.setContentCompressionResistancePriority(UILayoutPriority(997), for: .vertical)
+    self.descriptionLabel.setContentCompressionResistancePriority(UILayoutPriority(996.5), for: .vertical)
 
     self.contentStackView.addArrangedSubview(self.titleLabel)
     self.contentStackView.addArrangedSubview(self.descriptionLabel)
