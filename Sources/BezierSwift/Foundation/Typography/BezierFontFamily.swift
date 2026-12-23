@@ -28,22 +28,29 @@ final class BezierFontFamily: Sendable {
     self.isMonospaced = isMonospaced
   }
 
-  func customFont(size: CGFloat) -> UIFont? {
+  func customFont(size: CGFloat, weight: UIFont.Weight) -> UIFont? {
     let descriptor = Self.configuration.withLock {
       self.isMonospaced ? $0.monospace : $0.standard
     }
     guard let descriptor else { return nil }
-    return UIFont(descriptor: descriptor, size: size)
+    return UIFont(descriptor: Self.applying(weight, to: descriptor), size: size)
+  }
+
+  private static func applying(_ weight: UIFont.Weight, to descriptor: UIFontDescriptor) -> UIFontDescriptor {
+    guard descriptor.fontAttributes[.name] == nil else { return descriptor }
+    var traits = descriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any] ?? [:]
+    traits[.weight] = weight.rawValue
+    return descriptor.addingAttributes([.traits: traits])
   }
 
   func uiFont(size: CGFloat, weight: UIFont.Weight) -> UIFont {
-    if let font = self.customFont(size: size) { return font }
+    if let font = self.customFont(size: size, weight: weight) { return font }
     if self.isMonospaced { return .monospacedSystemFont(ofSize: size, weight: weight) }
     return .systemFont(ofSize: size, weight: weight)
   }
 
   func font(size: CGFloat, weight: BTFontWeight) -> Font {
-    if let font = self.customFont(size: size) { return Font(font) }
+    if let font = self.customFont(size: size, weight: weight.uiKitWeight) { return Font(font) }
     return .system(size: size, weight: weight.swiftUIWeight, design: self.isMonospaced ? .monospaced : .default)
   }
 
