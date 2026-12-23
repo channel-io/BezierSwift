@@ -59,6 +59,26 @@ struct BezierFontConfigurationTests {
     #expect(code.uiFont == codeDefault)
   }
 
+  @Test func familyDescriptorFollowsTokenWeight() throws {
+    defer { BezierSwift.configureTypography(.init()) }
+
+    BezierSwift.configureTypography(.init(
+      standard: UIFontDescriptor(fontAttributes: [.family: "Helvetica Neue"]),
+      monospace: UIFontDescriptor(fontAttributes: [.family: "Courier New"])
+    ))
+
+    #expect(BTSemanticToken.textMedium().uiFont.fontName == "HelveticaNeue")
+    #expect(BTSemanticToken.textMedium(weight: .bold).uiFont.fontName == "HelveticaNeue-Bold")
+    #expect(BTSemanticToken.headingSmall.uiFont.fontName == "HelveticaNeue-Bold")
+    #expect(BTSemanticToken.codeMedium.uiFont.fontName == "CourierNewPSMT")
+    #expect(BezierFont.normal14.uiFont.fontName == "HelveticaNeue")
+    #expect(BezierFont.bold14.uiFont.fontName == "HelveticaNeue-Bold")
+    #expect(BezierButtonSize.large.uiFont.fontName == "HelveticaNeue-Medium")
+
+    let bold = try #require(UIFont(name: "HelveticaNeue-Bold", size: BTSemanticToken.headingSmall.fontSize))
+    #expect(BTSemanticToken.headingSmall.font == Font(bold))
+  }
+
   @Test func configuredDescriptorsUseTokenSizes() throws {
     defer { BezierSwift.configureTypography(.init()) }
 

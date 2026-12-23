@@ -130,7 +130,7 @@ public extension BezierFont {
   }
   
   var lineSpacing: CGFloat {
-    if let font = BezierFontFamily.standard.customFont(size: self.fontSize) {
+    if let font = BezierFontFamily.standard.customFont(size: self.fontSize, weight: self.weight.uiKitWeight) {
       return max(0, self.lineHeight - font.lineHeight)
     }
     switch self {
