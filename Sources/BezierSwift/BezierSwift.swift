@@ -41,6 +41,7 @@ public final class BezierSwift {
 extension BezierSwift {
   /// Configures standard and code typography before the first lookup, typically at app startup.
   /// Each token uses its own point size and a nil descriptor selects its system font.
+  /// A family descriptor also follows each token's weight, while a descriptor naming a face keeps that face.
   /// Subsequent calls replace both settings for future lookups. Reapply typography to update existing views.
   @MainActor
   public static func configureTypography(_ configuration: BezierTypographyConfiguration) {

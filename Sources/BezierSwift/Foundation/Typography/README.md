@@ -56,7 +56,14 @@ let bodyFont = BTSemanticToken.textMedium().uiFont
 let codeFont = BTSemanticToken.codeSmall.uiFont
 ```
 
-BezierSwift는 등록한 디스크립터로 서체와 굵기를 해석하고 각 토큰의 크기를 적용합니다. 여러 굵기의 토큰이 같은 디스크립터를 사용하면 모두 등록한 굵기로 표시됩니다. 일반 폰트와 코드 폰트는 각각 `nil`을 지정해 기본 시스템 폰트를 사용할 수 있습니다.
+BezierSwift는 등록한 디스크립터에 각 토큰의 크기를 적용합니다. 굵기는 디스크립터 지정 방식에 따라 다릅니다.
+
+| 디스크립터 | 굵기 |
+|---|---|
+| 패밀리 지정 `UIFontDescriptor(fontAttributes: [.family: "Brand Sans"])` | 토큰의 굵기에 맞는 페이스(가변 폰트는 축 값)를 사용합니다 |
+| 페이스 지정 `brandFont.fontDescriptor` | 모든 토큰이 등록한 페이스로 표시됩니다 |
+
+400·700 토큰을 구분해 표시하려면 패밀리를 지정합니다. 일반 폰트와 코드 폰트는 각각 `nil`을 지정해 기본 시스템 폰트를 사용할 수 있습니다.
 
 ### 실행 중 폰트 변경
 
